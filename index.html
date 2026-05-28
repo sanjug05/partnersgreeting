@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
+<title>AIS Windows | Premium Greeting Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,700&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--gold:#c9a03d;--gold-light:#d9b84a;--gold-deep:#a07c1e;--navy:#1a1a2e;--navy-mid:#252542;--cream:#fdfbf6;--white:#fff;--g100:#f2f2f5;--g200:#e4e4ea;--g400:#aaaabc;--g600:#6b6b82;--g800:#3a3a4e;--blue:#1a5fb4;--success:#2d8c50;--err:#c0392b;--sh-card:0 48px 96px -24px rgba(0,0,0,.55),0 12px 36px -8px rgba(0,0,0,.22);--sh-panel:0 20px 50px -15px rgba(0,0,0,.22);--r-xl:28px;--r-pill:100px;--ease:cubic-bezier(.4,0,.2,1);--t:.28s}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Montserrat',sans-serif;background:#07070f;min-height:100vh;color:var(--g800);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.page-bg{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse 60% 50% at 10% 20%,rgba(201,160,61,.09) 0%,transparent 65%),radial-gradient(ellipse 45% 40% at 90% 80%,rgba(201,160,61,.06) 0%,transparent 60%),repeating-linear-gradient(60deg,rgba(201,160,61,.016) 0px,rgba(201,160,61,.016) 1px,transparent 1px,transparent 42px)}
+.app-shell{position:relative;z-index:1;max-width:1440px;margin:0 auto;padding:48px 36px;display:grid;grid-template-columns:372px 1fr;gap:32px;align-items:start}
+.ctrl-panel{background:rgba(255,255,255,.995);border-radius:var(--r-xl);padding:28px 20px 22px;box-shadow:var(--sh-panel);border:1px solid rgba(201,160,61,.18);position:sticky;top:48px;max-height:calc(100vh - 80px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(201,160,61,.3) transparent;transition:border-color var(--t)}
+.ctrl-panel:hover{border-color:rgba(201,160,61,.35)}
+.ctrl-panel::-webkit-scrollbar{width:3px}
+.ctrl-panel::-webkit-scrollbar-thumb{background:rgba(201,160,61,.3);border-radius:3px}
+.ctrl-header{text-align:center;margin-bottom:18px}
+.ctrl-brand{font-size:8px;font-weight:700;letter-spacing:4.5px;text-transform:uppercase;color:var(--gold);display:inline-flex;align-items:center;gap:10px}
+.ctrl-brand::before,.ctrl-brand::after{content:'';display:block;width:18px;height:1px;background:var(--gold);opacity:.5}
+.ctrl-title{font-family:'Cormorant Garamond',serif;font-size:23px;font-weight:600;color:var(--navy);line-height:1.25;margin-top:7px}
+.ctrl-title em{color:var(--gold-deep);font-style:normal}
+.ctrl-divider{display:flex;align-items:center;gap:10px;margin:14px 0 16px}
+.ctrl-divider-line{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(201,160,61,.3),transparent)}
+.ctrl-divider-gem{width:5px;height:5px;background:var(--gold);transform:rotate(45deg);flex-shrink:0;opacity:.7}
+.form-block{margin-bottom:13px}
+.form-lbl{display:flex;align-items:center;gap:6px;font-size:8.5px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--g600);margin-bottom:6px}
+.form-lbl i{color:var(--gold);font-size:9px;width:11px;text-align:center}
+.form-ctrl{width:100%;padding:9px 14px;border:1.5px solid var(--g200);border-radius:var(--r-pill);font-size:12px;font-weight:500;font-family:'Montserrat',sans-serif;color:var(--navy);background:var(--white);transition:border-color var(--t),box-shadow var(--t);outline:none;appearance:none;-webkit-appearance:none}
+.form-ctrl:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,160,61,.1)}
+.form-ctrl.is-error{border-color:var(--err);box-shadow:0 0 0 3px rgba(192,57,43,.09)}
+.select-wrap{position:relative}
+.select-wrap::after{content:'';position:absolute;right:14px;top:50%;transform:translateY(-50%);width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid var(--gold);pointer-events:none}
+.form-textarea{width:100%;padding:9px 13px;border:1.5px solid var(--g200);border-radius:13px;font-size:11.5px;font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--g800);background:#f9f9fb;transition:border-color var(--t),box-shadow var(--t);outline:none;resize:vertical;min-height:78px;line-height:1.75}
+.form-textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,160,61,.1);background:white}
+.form-textarea::placeholder{color:var(--g400);font-style:italic}
+.field-error{font-size:9.5px;color:var(--err);font-weight:600;margin-top:4px;padding-left:4px;display:none}
+.field-error.show{display:block}
+.cond-block{display:none}
+.cond-block.show{display:block;animation:expandIn .3s var(--ease)}
+@keyframes expandIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.tmpl-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.tmpl-opt{position:relative;border-radius:8px;overflow:hidden;cursor:pointer;aspect-ratio:5/7;border:2px solid transparent;transition:border-color var(--t),transform var(--t);background:var(--g100)}
+.tmpl-opt:hover:not(.is-selected){border-color:rgba(201,160,61,.42);transform:translateY(-2px)}
+.tmpl-opt.is-selected{border-color:var(--gold);box-shadow:0 3px 12px rgba(201,160,61,.28)}
+.tmpl-img{width:100%;height:100%;object-fit:cover;display:block}
+.tmpl-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,transparent 25%,rgba(0,0,0,.75))}
+.tmpl-label{position:absolute;bottom:3px;left:0;right:0;text-align:center;font-size:6.5px;font-weight:700;color:white;text-transform:uppercase}
+.tmpl-check{display:none;position:absolute;top:4px;right:4px;width:14px;height:14px;background:var(--gold);border-radius:50%;align-items:center;justify-content:center}
+.tmpl-opt.is-selected .tmpl-check{display:flex}
+.layout-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.layout-opt{padding:9px 5px;border-radius:9px;cursor:pointer;text-align:center;border:1.5px solid var(--g200);transition:all var(--t);background:white}
+.layout-opt:hover:not(.is-selected){border-color:rgba(201,160,61,.38)}
+.layout-opt.is-selected{border-color:var(--gold);background:rgba(201,160,61,.06);box-shadow:0 2px 8px rgba(201,160,61,.16)}
+.layout-opt i{font-size:16px;color:var(--g400);display:block;margin-bottom:4px}
+.layout-opt.is-selected i{color:var(--gold)}
+.layout-opt-label{font-size:8px;font-weight:700;text-transform:uppercase;color:var(--g600)}
+.layout-opt.is-selected .layout-opt-label{color:var(--gold-deep)}
+.theme-swatches{display:flex;gap:9px}
+.theme-swatch{flex:1;height:32px;border-radius:8px;cursor:pointer;border:2px solid transparent;transition:transform var(--t),box-shadow var(--t);position:relative;overflow:hidden}
+.theme-swatch:hover{transform:scale(1.07)}
+.theme-swatch.is-selected{box-shadow:0 2px 10px rgba(201,160,61,.32)}
+.theme-swatch.is-selected::after{content:'\2713';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:white;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.sw-cream{background:linear-gradient(135deg,#fdfbf6,#e8d5a3);border-color:rgba(201,160,61,.35)!important}
+.sw-midnight{background:linear-gradient(135deg,#0f1628,#1a2a4a)}
+.sw-emerald{background:linear-gradient(135deg,#0d2116,#1a4030)}
+.sw-rosegold{background:linear-gradient(135deg,#fdf5f5,#d4906a);border-color:rgba(212,140,100,.3)!important}
+.tone-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;margin-bottom:9px}
+.tone-opt{padding:7px;border-radius:7px;cursor:pointer;text-align:center;border:1.5px solid var(--g200);transition:all var(--t);background:white;font-size:9px;font-weight:700;color:var(--g600)}
+.tone-opt:hover:not(.is-selected){border-color:rgba(201,160,61,.38)}
+.tone-opt.is-selected{border-color:var(--gold);background:rgba(201,160,61,.06);color:var(--gold-deep)}
+.ai-area{background:linear-gradient(135deg,rgba(74,26,124,.05),rgba(74,26,124,.02));border:1.5px solid rgba(74,26,124,.15);border-radius:13px;padding:11px 13px;margin-bottom:7px}
+.ai-area-title{font-size:8.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:rgba(74,26,124,.8);margin-bottom:9px;display:flex;align-items:center;gap:5px}
+.action-stack{display:flex;flex-direction:column;gap:7px;margin-top:16px;padding-top:16px;border-top:1px solid rgba(201,160,61,.12)}
+.btn{width:100%;padding:11px 16px;border:none;border-radius:var(--r-pill);font-family:'Montserrat',sans-serif;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:all var(--t)}
+.btn:disabled{opacity:.36;cursor:not-allowed!important;transform:none!important;box-shadow:none!important}
+.btn:active:not(:disabled){transform:scale(.975)!important}
+.btn-gen{background:linear-gradient(135deg,var(--navy),var(--navy-mid));color:white;border:1px solid rgba(201,160,61,.3)}
+.btn-gen:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.28);border-color:var(--gold)}
+.btn-ai{background:linear-gradient(135deg,#4a1a7c,#6b2ba8);color:white;border:1px solid rgba(140,80,200,.3);position:relative;overflow:hidden}
+.btn-ai:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 22px rgba(74,26,124,.32)}
+.btn-ai .btn-text{display:flex;align-items:center;gap:7px;transition:opacity .18s}
+.btn-ai.loading .btn-text{opacity:0}
+.btn-ai .btn-spinner{position:absolute;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:white;border-radius:50%;animation:spin .7s linear infinite;display:none}
+.btn-ai.loading .btn-spinner{display:block}
+.btn-sec{background:white;color:var(--navy);border:1.5px solid var(--g200)}
+.btn-sec:hover:not(:disabled){border-color:var(--gold);background:rgba(201,160,61,.04);transform:translateY(-1px)}
+.btn-rst{background:transparent;color:var(--g400);border:1px solid transparent;font-size:9px;padding:6px;letter-spacing:.8px}
+.btn-rst:hover:not(:disabled){color:var(--err);background:rgba(192,57,43,.04)}
+.ctrl-foot{margin-top:16px;text-align:center;font-size:8px;color:rgba(201,160,61,.55);letter-spacing:1.2px;font-weight:600}
+.preview-area{display:flex;flex-direction:column;gap:14px}
+.preview-topbar{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.04);border:1px solid rgba(201,160,61,.18);border-radius:var(--r-pill);padding:11px 20px}
+.preview-topbar-l{font-family:'Cormorant Garamond',serif;font-size:14px;color:rgba(255,255,255,.85);display:flex;align-items:center;gap:9px}
+.preview-topbar-l i{color:var(--gold);font-size:12px}
+.preview-topbar-r{font-size:8.5px;color:rgba(255,255,255,.25)}
+.card-stage{display:flex;justify-content:center;align-items:flex-start;padding:40px 36px;background:rgba(255,255,255,.018);border-radius:var(--r-xl);border:1px solid rgba(255,255,255,.05);min-height:500px;position:relative}
+.stage-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:rgba(255,255,255,.18);text-align:center;padding:60px 40px;width:100%}
+.empty-ring{width:68px;height:68px;border-radius:50%;border:1px solid rgba(201,160,61,.18);display:flex;align-items:center;justify-content:center;margin-bottom:6px}
+.empty-ring i{font-size:26px;color:rgba(201,160,61,.22)}
+.stage-empty p{font-size:12px;line-height:1.8;max-width:220px}
+.stage-empty strong{color:rgba(201,160,61,.6)}
+#greetingCard{width:490px;height:686px;border-radius:6px;overflow:hidden;box-shadow:var(--sh-card);position:relative;flex-shrink:0;animation:cardReveal .5s cubic-bezier(.2,.9,.4,1) both;display:flex;flex-direction:column}
+@keyframes cardReveal{from{opacity:0;transform:translateY(22px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+.card-frame{position:absolute;inset:10px;pointer-events:none;border:1px solid rgba(201,160,61,.22);border-radius:2px;z-index:20}
+.cb-badge{width:62px;height:62px;border-radius:50%;flex-shrink:0;position:relative}
+.cb-badge-outer{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,#c49a2e,#e8c96a 22%,#d4af37 38%,#c49a2e 52%,#a07c1e 68%,#c49a2e 82%,#e8c96a 100%);box-shadow:0 4px 16px rgba(196,154,46,.4)}
+.cb-badge-ring{position:absolute;inset:5px;border-radius:50%;border:1px solid rgba(255,255,255,.28)}
+.cb-badge-inner{position:absolute;inset:8px;border-radius:50%;background:linear-gradient(145deg,#d4af37,#b8942e);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:3px}
+.badge-l1{font-size:7.5px;font-weight:800;color:var(--navy);letter-spacing:.4px;text-transform:uppercase;font-family:'Montserrat',sans-serif;line-height:1.25;display:block}
+.badge-l2{font-size:6px;font-weight:700;color:var(--navy);text-transform:uppercase;font-family:'Montserrat',sans-serif;line-height:1.3;display:block;word-break:break-word;max-width:42px;text-align:center}
+.cb-rule{width:100%;height:1px;background:linear-gradient(90deg,var(--gold) 0%,rgba(201,160,61,.3) 55%,transparent 100%);margin-bottom:6px;flex-shrink:0}
+.cb-ornament{display:flex;align-items:center;gap:7px;margin-bottom:4px;flex-shrink:0;font-size:9px;color:var(--gold);letter-spacing:4px}
+.cb-ornament::before,.cb-ornament::after{content:'';flex:1;height:1px;background:rgba(201,160,61,.2)}
+.cb-occ-label{font-size:7px;font-weight:700;letter-spacing:3.5px;text-transform:uppercase;color:var(--gold-deep);margin-bottom:3px;font-family:'Montserrat',sans-serif;flex-shrink:0}
+.cb-dear{font-family:'Cormorant Garamond',serif;font-size:12px;font-style:italic;color:var(--g600);margin-bottom:2px;flex-shrink:0}
+.cb-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:var(--navy);line-height:1.2;letter-spacing:-.3px;margin-bottom:6px;flex-shrink:0}
+.cb-title .gs{background:linear-gradient(135deg,#c49a2e,#d4af37,#e8c96a,#a07c1e);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.cb-accent{display:flex;align-items:center;gap:5px;margin-bottom:7px;flex-shrink:0}
+.cb-accent-bar{width:28px;height:2px;background:var(--gold);border-radius:2px}
+.cb-accent-dot{width:4px;height:4px;border-radius:50%;background:var(--gold);opacity:.42}
+.cb-msg{font-family:'Cormorant Garamond',serif;font-size:11.5px;font-style:italic;line-height:1.82;color:var(--g600);border-left:2px solid rgba(201,160,61,.35);padding-left:11px;flex:0 1 auto;overflow:hidden;margin-bottom:7px;-webkit-mask-image:linear-gradient(to bottom,black 78%,transparent 100%);mask-image:linear-gradient(to bottom,black 78%,transparent 100%)}
+.cb-sig{border-top:1px solid rgba(201,160,61,.18);padding-top:8px;flex-shrink:0;margin-top:auto}
+.cb-sig-name{font-family:'Cormorant Garamond',serif;font-size:13px;font-weight:700;color:var(--navy);margin-bottom:1px}
+.cb-sig-role{font-size:6.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--g400);line-height:1.55;margin-bottom:2px}
+.cb-sig-co{font-size:7.5px;font-weight:600;color:var(--blue)}
+.cf-bar{background:var(--navy);color:rgba(201,160,61,.82);text-align:center;padding:8px 16px;font-size:7px;font-weight:700;letter-spacing:3px;text-transform:uppercase;font-family:'Montserrat',sans-serif;flex-shrink:0;display:flex;align-items:center;justify-content:center;gap:10px}
+.cf-gem{opacity:.38}
+.layout-classic{background:var(--cream)}
+.layout-classic .ci-zone{width:100%;height:265px;flex-shrink:0;overflow:hidden;position:relative}
+.layout-classic .ci-bg{width:100%;height:100%;object-fit:cover;object-position:center 38%;display:block;transition:transform .8s var(--ease)}
+#greetingCard.layout-classic:hover .ci-bg{transform:scale(1.04)}
+.layout-classic .ci-overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.06) 0%,rgba(0,0,0,.01) 35%,rgba(0,0,0,.6) 100%)}
+.layout-classic .ci-tag{position:absolute;bottom:14px;left:22px;display:flex;align-items:center;gap:9px;font-size:7.5px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:rgba(255,255,255,.82);font-family:'Montserrat',sans-serif}
+.layout-classic .ci-tag::before{content:'';display:block;width:16px;height:1px;background:var(--gold-light);flex-shrink:0}
+.ci-corner{position:absolute;pointer-events:none;z-index:5}
+.ci-corner-tl{top:11px;left:11px}
+.ci-corner-tr{top:11px;right:11px;transform:scaleX(-1)}
+.ci-corner-br{bottom:11px;right:11px;transform:scale(-1,-1)}
+.layout-classic .cb{flex:1;min-height:0;padding:14px 22px 11px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.layout-classic .cb::before{content:'AIS';position:absolute;bottom:6px;right:12px;font-family:'Montserrat',sans-serif;font-size:58px;font-weight:800;color:rgba(201,160,61,.04);letter-spacing:8px;pointer-events:none;user-select:none;line-height:1}
+.layout-classic .cb-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;flex-shrink:0}
+.layout-fullbleed{background:#08080e;position:relative}
+.layout-fullbleed .fb-bg{position:absolute;inset:0;overflow:hidden}
+.layout-fullbleed .fb-bg img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s var(--ease)}
+#greetingCard.layout-fullbleed:hover .fb-bg img{transform:scale(1.04)}
+.layout-fullbleed .fb-gradient{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,5,18,.2) 0%,rgba(5,5,18,.1) 20%,rgba(5,5,18,.45) 50%,rgba(5,5,18,.89) 75%,rgba(5,5,18,.97) 100%)}
+.layout-fullbleed .fb-content{position:relative;z-index:10;display:flex;flex-direction:column;height:100%;padding:18px 24px 0}
+.layout-fullbleed .fb-top{display:flex;justify-content:space-between;align-items:flex-start;flex-shrink:0;margin-bottom:auto}
+.layout-fullbleed .fb-body{flex-shrink:0;padding-bottom:2px}
+.layout-fullbleed .cb-title{color:white;font-size:25px}
+.layout-fullbleed .cb-title .gs{background:linear-gradient(135deg,#e8c96a,#d4af37,#c49a2e);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.layout-fullbleed .cb-dear{color:rgba(255,255,255,.56)}
+.layout-fullbleed .cb-occ-label{color:rgba(201,160,61,.9)}
+.layout-fullbleed .cb-msg{color:rgba(255,255,255,.68);border-left-color:rgba(201,160,61,.48);-webkit-mask-image:none;mask-image:none}
+.layout-fullbleed .cb-rule{background:linear-gradient(90deg,rgba(201,160,61,.7),rgba(201,160,61,.2) 55%,transparent)}
+.layout-fullbleed .cb-sig{border-top-color:rgba(201,160,61,.2)}
+.layout-fullbleed .cb-sig-name{color:rgba(255,255,255,.9)}
+.layout-fullbleed .cb-sig-role{color:rgba(255,255,255,.36)}
+.layout-fullbleed .cb-sig-co{color:rgba(160,200,255,.82)}
+.layout-fullbleed .cf-bar{background:rgba(6,6,16,.94)}
+.layout-fullbleed .cb-ornament{color:rgba(201,160,61,.8)}
+.layout-fullbleed .cb-ornament::before,.layout-fullbleed .cb-ornament::after{background:rgba(201,160,61,.18)}
+.layout-minimal{position:relative}
+.layout-minimal .mn-bg{position:absolute;inset:0}
+.layout-minimal.theme-cream .mn-bg{background:linear-gradient(152deg,#fdfbf6,#f4edd5)}
+.layout-minimal.theme-midnight .mn-bg{background:linear-gradient(152deg,#0f1628,#1a2a4a)}
+.layout-minimal.theme-emerald .mn-bg{background:linear-gradient(152deg,#0d2116,#162e20)}
+.layout-minimal.theme-rosegold .mn-bg{background:linear-gradient(152deg,#fdf8f6,#f5e0d5)}
+.layout-minimal .mn-pattern{position:absolute;inset:0;opacity:.6;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M12 1L23 12L12 23L1 12Z' fill='none' stroke='rgba(201,160,61,0.08)' stroke-width='0.5'/%3E%3C/svg%3E");background-size:24px 24px}
+.layout-minimal .mn-content{position:relative;z-index:2;display:flex;flex-direction:column;height:100%;padding:20px 24px}
+.layout-minimal .mn-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-shrink:0}
+.layout-minimal .mn-emblem{width:80px;height:80px;border-radius:50%;border:1px solid rgba(201,160,61,.26);display:flex;align-items:center;justify-content:center;position:relative;margin:0 auto 12px;flex-shrink:0}
+.layout-minimal .mn-emblem::before{content:'';position:absolute;inset:6px;border-radius:50%;border:1px dashed rgba(201,160,61,.16)}
+.layout-minimal .mn-emblem-icon{font-size:28px;position:relative;z-index:1}
+.layout-minimal .mn-divider{display:flex;align-items:center;gap:7px;margin:8px 0;flex-shrink:0}
+.layout-minimal .mn-divider-line{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(201,160,61,.3),transparent)}
+.layout-minimal .mn-divider-gem{width:5px;height:5px;background:var(--gold);transform:rotate(45deg);opacity:.6}
+.layout-minimal .cb-title,.layout-minimal .cb-occ-label,.layout-minimal .cb-dear{text-align:center}
+.layout-minimal .cb-accent{justify-content:center}
+.layout-minimal .cb-msg{border-left:none;padding-left:0;text-align:center;border-top:1px solid rgba(201,160,61,.16);padding-top:9px;-webkit-mask-image:none;mask-image:none}
+.layout-minimal .cb-sig{text-align:center}
+.layout-minimal .cb-sig-svg{margin:0 auto 3px;display:block}
+.layout-classic.theme-midnight,.layout-classic.theme-midnight .cb{background:#0f1628}
+.layout-classic.theme-midnight .cb-title{color:#f0ead6}
+.layout-classic.theme-midnight .cb-dear{color:rgba(190,210,240,.62)}
+.layout-classic.theme-midnight .cb-msg{color:rgba(190,210,240,.58)}
+.layout-classic.theme-midnight .cb-sig-name{color:#f0ead6}
+.layout-classic.theme-midnight .cb-sig-role{color:rgba(190,210,240,.35)}
+.layout-classic.theme-midnight .cb-sig-co{color:rgba(160,195,255,.8)}
+.layout-classic.theme-midnight .cf-bar{background:#070d1c}
+.layout-classic.theme-emerald,.layout-classic.theme-emerald .cb{background:#0d2116}
+.layout-classic.theme-emerald .cb-title{color:#f5f0e8}
+.layout-classic.theme-emerald .cb-dear{color:rgba(200,235,215,.62)}
+.layout-classic.theme-emerald .cb-msg{color:rgba(200,235,215,.56)}
+.layout-classic.theme-emerald .cb-sig-name{color:#f5f0e8}
+.layout-classic.theme-emerald .cb-sig-role{color:rgba(180,220,200,.38)}
+.layout-classic.theme-emerald .cb-sig-co{color:rgba(150,215,200,.85)}
+.layout-classic.theme-emerald .cf-bar{background:#061008}
+.layout-classic.theme-rosegold,.layout-classic.theme-rosegold .cb{background:#fdf8f6}
+.layout-classic.theme-rosegold .cb-title{color:#2a1510}
+.layout-classic.theme-rosegold .cb-dear{color:#7a5550}
+.layout-classic.theme-rosegold .cb-msg{color:#7a5550;border-left-color:rgba(200,100,90,.3)}
+.layout-classic.theme-rosegold .cb-occ-label{color:#a04040}
+.layout-classic.theme-rosegold .cb-title .gs{background:linear-gradient(135deg,#c96070,#d4967a,#b05040);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.layout-classic.theme-rosegold .cb-rule{background:linear-gradient(90deg,#c96070,rgba(200,120,100,.28) 55%,transparent)}
+.layout-classic.theme-rosegold .cb-accent-bar{background:#c96070}
+.layout-classic.theme-rosegold .cb-accent-dot{background:#c96070}
+.layout-classic.theme-rosegold .cb-badge-outer{background:conic-gradient(from 0deg,#c96070,#e8a0aa 22%,#d47090 38%,#c96070 52%,#a04060 68%,#c96070)}
+.layout-classic.theme-rosegold .cb-badge-inner{background:linear-gradient(145deg,#d47090,#b85070)}
+.layout-classic.theme-rosegold .cf-bar{background:#2a1510;color:rgba(210,140,130,.82)}
+.layout-minimal.theme-midnight .cb-title,.layout-minimal.theme-emerald .cb-title{color:#f0ead6}
+.layout-minimal.theme-midnight .cb-dear,.layout-minimal.theme-emerald .cb-dear{color:rgba(200,220,240,.58)}
+.layout-minimal.theme-midnight .cb-msg,.layout-minimal.theme-emerald .cb-msg{color:rgba(200,220,240,.56);border-top-color:rgba(201,160,61,.18)}
+.layout-minimal.theme-midnight .cb-sig-name,.layout-minimal.theme-emerald .cb-sig-name{color:#f0ead6}
+.layout-minimal.theme-midnight .cb-sig-role,.layout-minimal.theme-emerald .cb-sig-role{color:rgba(200,220,240,.33)}
+.layout-minimal.theme-midnight .cb-sig-co{color:rgba(160,195,255,.8)}
+.layout-minimal.theme-emerald .cb-sig-co{color:rgba(150,215,200,.85)}
+.layout-minimal.theme-midnight .cf-bar{background:#070d1c}
+.layout-minimal.theme-emerald .cf-bar{background:#061008}
+.layout-minimal.theme-rosegold .cb-occ-label{color:#a04040}
+.layout-minimal.theme-rosegold .cb-title{color:#2a1510}
+.layout-minimal.theme-rosegold .cb-dear{color:#7a5550}
+.layout-minimal.theme-rosegold .cb-msg{color:#7a5550;border-top-color:rgba(200,100,90,.18)}
+.layout-minimal.theme-rosegold .cb-sig-name{color:#2a1510}
+.layout-minimal.theme-rosegold .cf-bar{background:#2a1510;color:rgba(210,140,130,.82)}
+.toast-wrap{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:7px;pointer-events:none;max-width:300px}
+.toast{background:var(--navy);color:rgba(255,255,255,.9);padding:11px 15px;border-radius:var(--r-pill);font-size:11px;font-weight:600;display:flex;align-items:center;gap:8px;box-shadow:0 8px 28px rgba(0,0,0,.3);border-left:3px solid var(--gold);animation:toastIn .3s var(--ease);pointer-events:auto;cursor:pointer}
+.toast.is-error{border-left-color:var(--err)}
+.toast.is-success{border-left-color:var(--success)}
+.toast.is-info{border-left-color:#5a88cc}
+@keyframes toastIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}
+.ld-overlay{position:fixed;inset:0;background:rgba(4,4,12,.7);z-index:8888;display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px;backdrop-filter:blur(3px)}
+.ld-overlay.show{display:flex}
+.ld-ring{width:40px;height:40px;border:3px solid rgba(201,160,61,.18);border-top-color:var(--gold);border-radius:50%;animation:spin .75s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ld-text{color:rgba(255,255,255,.72);font-size:10.5px;font-weight:700;letter-spacing:2px;text-transform:uppercase}
+@media(max-width:1100px){.app-shell{grid-template-columns:310px 1fr;padding:26px 16px}}
+@media(max-width:880px){.app-shell{grid-template-columns:1fr;padding:14px;gap:12px}.ctrl-panel{position:relative;top:0;max-height:none;order:2}.preview-area{order:1}.card-stage{padding:22px 14px}}
+@media(max-width:560px){.app-shell{padding:8px;gap:8px}.card-stage{padding:12px 6px;min-height:auto}.toast-wrap{bottom:10px;right:10px}}
+
+/* ── Logo & Signature image handling ── */
+.card-logo{height:48px;width:auto;object-fit:contain;max-width:140px;display:block}
+.layout-classic .card-logo{height:48px}
+.layout-fullbleed .card-logo{height:38px;filter:brightness(0) invert(1) opacity(.88)}
+.layout-minimal .card-logo{height:42px}
+/* Dark theme logo inversion */
+.layout-classic.theme-midnight .card-logo,
+.layout-classic.theme-emerald .card-logo,
+.layout-minimal.theme-midnight .card-logo,
+.layout-minimal.theme-emerald .card-logo{filter:brightness(0) invert(1) opacity(.85)}
+/* Signature sizing */
+.cb-sig-img{height:28px;width:auto;object-fit:contain;display:block;margin-bottom:3px}
+.layout-minimal .cb-sig-img{margin:0 auto 3px}
+/* Dark theme signature inversion */
+.layout-fullbleed .cb-sig-img,
+.layout-classic.theme-midnight .cb-sig-img,
+.layout-classic.theme-emerald .cb-sig-img,
+.layout-minimal.theme-midnight .cb-sig-img,
+.layout-minimal.theme-emerald .cb-sig-img{filter:brightness(0) invert(1) opacity(.82)}
+
+/* ── Asset Upload UI ── */
+.asset-upload-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:13px}
+.asset-upload-box{border:1.5px dashed var(--g200);border-radius:12px;padding:10px 8px;text-align:center;cursor:pointer;transition:all var(--t);background:var(--g100);position:relative;overflow:hidden}
+.asset-upload-box:hover{border-color:var(--gold);background:rgba(201,160,61,.04)}
+.asset-upload-box.has-file{border-color:var(--success);border-style:solid;background:rgba(45,140,80,.04)}
+.asset-upload-box input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.asset-upload-icon{font-size:18px;margin-bottom:4px;display:block;line-height:1}
+.asset-upload-label{font-size:8px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--g600);display:block;line-height:1.4}
+.asset-upload-box.has-file .asset-upload-label{color:var(--success)}
+.asset-upload-status{font-size:7.5px;color:var(--g400);margin-top:2px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.asset-upload-box.has-file .asset-upload-status{color:var(--success)}
+.asset-preview{width:100%;max-height:36px;object-fit:contain;display:none;margin-top:5px;border-radius:4px}
+.asset-upload-box.has-file .asset-preview{display:block}
+.asset-upload-box.has-file .asset-upload-icon{display:none}
+</style>
+</head>
+<body>
+<div class="page-bg"></div>
+<div class="app-shell">
+  <aside class="ctrl-panel">
+    <div class="ctrl-header">
+      <div class="ctrl-brand">AIS Windows</div>
+      <h1 class="ctrl-title">Premium <em>Greeting</em><br>Generator</h1>
+    </div>
+    <div class="ctrl-divider"><div class="ctrl-divider-line"></div><div class="ctrl-divider-gem"></div><div class="ctrl-divider-line"></div></div>
+    <div class="form-block">
+      <label class="form-lbl" for="fOccasion"><i class="fas fa-gift"></i> Occasion</label>
+      <div class="select-wrap">
+        <select class="form-ctrl" id="fOccasion">
+          <option value="birthday">&#127874; Birthday Celebration</option>
+          <option value="marriage">&#128141; Wedding Anniversary</option>
+          <option value="showroom">&#127970; Showroom Anniversary</option>
+          <option value="diwali">&#129677; Diwali / Deepawali</option>
+          <option value="newyear">&#127878; New Year Wishes</option>
+          <option value="holi">&#127912; Holi Greetings</option>
+          <option value="workanniversary">&#127942; Work Anniversary</option>
+          <option value="thankyou">&#128591; Thank You</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-block">
+      <label class="form-lbl"><i class="fas fa-swatchbook"></i> Template Style</label>
+      <div class="tmpl-grid" id="tmplGrid"></div>
+    </div>
+    <div class="form-block">
+      <label class="form-lbl"><i class="fas fa-layer-group"></i> Card Layout</label>
+      <div class="layout-grid">
+        <div class="layout-opt is-selected" data-layout="classic"><i class="fas fa-image"></i><span class="layout-opt-label">Classic</span></div>
+        <div class="layout-opt" data-layout="fullbleed"><i class="fas fa-expand"></i><span class="layout-opt-label">Full Bleed</span></div>
+        <div class="layout-opt" data-layout="minimal"><i class="fas fa-feather-alt"></i><span class="layout-opt-label">Minimal</span></div>
+      </div>
+    </div>
+    <div class="form-block">
+      <label class="form-lbl"><i class="fas fa-palette"></i> Colour Theme</label>
+      <div class="theme-swatches">
+        <div class="theme-swatch sw-cream is-selected" data-theme="cream" title="Gold &amp; Cream"></div>
+        <div class="theme-swatch sw-midnight" data-theme="midnight" title="Midnight Navy"></div>
+        <div class="theme-swatch sw-emerald" data-theme="emerald" title="Emerald Prestige"></div>
+        <div class="theme-swatch sw-rosegold" data-theme="rosegold" title="Rose Gold"></div>
+      </div>
+    </div>
+    <div class="form-block">
+      <label class="form-lbl" for="fName"><i class="fas fa-user-tie"></i> Recipient Name</label>
+      <input type="text" class="form-ctrl" id="fName" placeholder="e.g. Mr. Arpit Sharma" value="Mr. Arpit Sharma">
+      <div class="field-error" id="errName">Please enter the recipient&#39;s name.</div>
+    </div>
+    <div class="form-block">
+      <label class="form-lbl"><i class="fas fa-image"></i> Logo &amp; Signature</label>
+      <div class="asset-upload-row">
+        <div class="asset-upload-box" id="logoUploadBox">
+          <input type="file" id="logoFileInput" accept="image/png,image/jpeg,image/svg+xml" title="Upload logo.png">
+          <span class="asset-upload-icon">&#128444;</span>
+          <span class="asset-upload-label">Logo</span>
+          <span class="asset-upload-status" id="logoStatus">logo.png</span>
+          <img class="asset-preview" id="logoPreview" alt="Logo preview">
+        </div>
+        <div class="asset-upload-box" id="sigUploadBox">
+          <input type="file" id="sigFileInput" accept="image/png,image/jpeg,image/svg+xml" title="Upload signature.png">
+          <span class="asset-upload-icon">&#9998;</span>
+          <span class="asset-upload-label">Signature</span>
+          <span class="asset-upload-status" id="sigStatus">signature.png</span>
+          <img class="asset-preview" id="sigPreview" alt="Signature preview">
+        </div>
+      </div>
+    </div>
+    <div class="cond-block" id="condShowroom">
+      <div class="form-block">
+        <label class="form-lbl" for="fShowroom"><i class="fas fa-store"></i> Showroom Name</label>
+        <input type="text" class="form-ctrl" id="fShowroom" placeholder="e.g. Pune Flagship" value="Pune Flagship">
+        <div class="field-error" id="errShowroom">Please enter the showroom name.</div>
+      </div>
+      <div class="form-block">
+        <label class="form-lbl" for="fYear"><i class="fas fa-hashtag"></i> Anniversary Year No.</label>
+        <input type="number" class="form-ctrl" id="fYear" min="1" max="99" value="5">
+      </div>
+    </div>
+    <div class="cond-block" id="condWork">
+      <div class="form-block">
+        <label class="form-lbl" for="fWorkYear"><i class="fas fa-calendar-check"></i> Years of Service</label>
+        <input type="number" class="form-ctrl" id="fWorkYear" min="1" max="50" value="5">
+      </div>
+    </div>
+    <div class="form-block">
+      <div class="ai-area">
+        <div class="ai-area-title"><i class="fas fa-wand-magic-sparkles"></i> Smart Message Generator</div>
+        <label class="form-lbl"><i class="fas fa-sliders-h"></i> Tone</label>
+        <div class="tone-grid">
+          <div class="tone-opt is-selected" data-tone="professional">Professional</div>
+          <div class="tone-opt" data-tone="warm">Warm &amp; Personal</div>
+          <div class="tone-opt" data-tone="celebratory">Celebratory</div>
+          <div class="tone-opt" data-tone="inspirational">Inspirational</div>
+        </div>
+        <button class="btn btn-ai" id="btnAI">
+          <span class="btn-text"><i class="fas fa-wand-magic-sparkles"></i> Generate Smart Message</span>
+          <div class="btn-spinner"></div>
+        </button>
+      </div>
+      <label class="form-lbl" style="margin-bottom:6px"><i class="fas fa-pen-nib"></i> Custom Message <span style="font-weight:400;letter-spacing:0;text-transform:none;font-size:8.5px;color:var(--g400)">(optional)</span></label>
+      <textarea class="form-textarea" id="fMsg" placeholder="Leave blank to use template, or write your own&#8230;"></textarea>
+    </div>
+    <div class="action-stack">
+      <button class="btn btn-gen" id="btnGenerate"><i class="fas fa-magic"></i> Generate Card</button>
+      <button class="btn btn-sec" id="btnPdf" disabled><i class="fas fa-file-pdf"></i> Download as PDF</button>
+      <button class="btn btn-sec" id="btnImg" disabled><i class="fas fa-image"></i> Download as Image</button>
+      <button class="btn btn-rst" id="btnReset"><i class="fas fa-undo"></i> Reset Form</button>
+    </div>
+    <div class="ctrl-foot"><i class="fas fa-shield-alt" style="margin-right:4px"></i>Premium Edition &nbsp;&middot;&nbsp; Est. 1987</div>
+  </aside>
+  <main class="preview-area">
+    <div class="preview-topbar">
+      <div class="preview-topbar-l"><i class="fas fa-eye"></i> Live Preview</div>
+      <div class="preview-topbar-r">5 &times; 7 in &nbsp;&middot;&nbsp; Print Quality &nbsp;&middot;&nbsp; High-Res Export</div>
+    </div>
+    <div class="card-stage" id="cardStage">
+      <div class="stage-empty" id="stageEmpty">
+        <div class="empty-ring"><i class="fas fa-layer-group"></i></div>
+        <p>Select your occasion, choose a style, and click <strong>Generate Card</strong> to craft your premium greeting.</p>
+      </div>
+    </div>
+  </main>
+</div>
+<div class="ld-overlay" id="ldOverlay"><div class="ld-ring"></div><div class="ld-text" id="ldText">Processing&#8230;</div></div>
+<div class="toast-wrap" id="toastWrap"></div>
+<script>
+'use strict';
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   INLINE SVG FALLBACKS
+   Used when logo.png / signature.png not found
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+const AIS_LOGO = `<svg xmlns="http://www.w3.org/2000/svg" width="130" height="46" viewBox="0 0 130 46"><text x="2" y="30" font-family="Montserrat,sans-serif" font-size="25" font-weight="800" letter-spacing="3" fill="#1a1a2e">AIS</text><text x="2" y="42" font-family="Montserrat,sans-serif" font-size="7.5" font-weight="600" letter-spacing="3.5" fill="#6b6b82">WINDOWS</text><rect x="46" y="2" width="1.5" height="38" fill="#c9a03d" opacity="0.55"/><text x="54" y="18" font-family="Montserrat,sans-serif" font-size="6.5" font-weight="600" letter-spacing="1.2" fill="#c9a03d">A DIVISION OF</text><text x="54" y="28" font-family="Montserrat,sans-serif" font-size="7" font-weight="700" letter-spacing="0.8" fill="#a07c1e">ASAHI INDIA</text><text x="54" y="38" font-family="Montserrat,sans-serif" font-size="7" font-weight="700" letter-spacing="0.8" fill="#a07c1e">GLASS LTD.</text></svg>`;
+const AIS_LOGO_LIGHT = `<svg xmlns="http://www.w3.org/2000/svg" width="110" height="38" viewBox="0 0 110 38"><text x="2" y="26" font-family="Montserrat,sans-serif" font-size="22" font-weight="800" letter-spacing="3" fill="rgba(255,255,255,0.88)">AIS</text><text x="2" y="36" font-family="Montserrat,sans-serif" font-size="7" font-weight="600" letter-spacing="3" fill="rgba(255,255,255,0.52)">WINDOWS</text><rect x="40" y="1" width="1.2" height="32" fill="rgba(201,160,61,0.5)"/><text x="47" y="14" font-family="Montserrat,sans-serif" font-size="6" font-weight="600" letter-spacing="1" fill="rgba(201,160,61,0.82)">A DIVISION OF</text><text x="47" y="23" font-family="Montserrat,sans-serif" font-size="6.5" font-weight="700" letter-spacing="0.6" fill="rgba(201,160,61,0.65)">ASAHI INDIA</text><text x="47" y="32" font-family="Montserrat,sans-serif" font-size="6.5" font-weight="700" letter-spacing="0.6" fill="rgba(201,160,61,0.65)">GLASS LTD.</text></svg>`;
+const SIG_DARK = `<svg xmlns="http://www.w3.org/2000/svg" width="118" height="28" viewBox="0 0 118 28"><path d="M6 20C10 13,14 8,20 10C26 12,22 19,26 17C30 15,29 9,35 11C39 12,37 18,41 16C45 14,44 9,50 11C54 12,52 18,57 16C61 14,60 10,66 12C70 14,68 19,72 17C76 15,75 11,80 12" stroke="#1a1a2e" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M5 24L88 24" stroke="#c9a03d" stroke-width="0.7" opacity="0.45"/></svg>`;
+const SIG_LIGHT = `<svg xmlns="http://www.w3.org/2000/svg" width="118" height="28" viewBox="0 0 118 28"><path d="M6 20C10 13,14 8,20 10C26 12,22 19,26 17C30 15,29 9,35 11C39 12,37 18,41 16C45 14,44 9,50 11C54 12,52 18,57 16C61 14,60 10,66 12C70 14,68 19,72 17C76 15,75 11,80 12" stroke="rgba(255,255,255,0.75)" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M5 24L88 24" stroke="rgba(201,160,61,0.45)" stroke-width="0.7"/></svg>`;
+
+function svgURI(s) { return 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(s))); }
+function svgCorner() {
+  return `<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M2 20L2 2L20 2" stroke="rgba(201,160,61,0.55)" stroke-width="1.2"/><circle cx="2" cy="2" r="1.4" fill="rgba(201,160,61,0.5)"/><path d="M6 2L2 6" stroke="rgba(201,160,61,0.22)" stroke-width="0.7"/></svg>`;
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   LOCAL ASSET CACHE
+   Loads logo.png + signature.png at startup
+   as base64 data URIs so html2canvas can
+   read them without CORS / tainted canvas
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+let LOGO_B64 = null;
+let SIG_B64  = null;
+
+async function preloadLocalAssets() {
+  async function toB64(filename) {
+    try {
+      const resp = await fetch(filename, { cache: 'no-cache' });
+      if (!resp.ok) return null;
+      const blob = await resp.blob();
+      return new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload  = e => resolve(e.target.result);
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(blob);
+      });
+    } catch (e) { return null; }
+  }
+  LOGO_B64 = await toB64('logo.png');
+  SIG_B64  = await toB64('signature.png');
+  console.log('logo.png:', LOGO_B64 ? 'loaded ✓' : 'not found (SVG fallback)');
+  console.log('signature.png:', SIG_B64 ? 'loaded ✓' : 'not found (SVG fallback)');
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   TEMPLATE DATA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+const TEMPLATES = {
+  birthday: [
+     { id:'b1', name:'Milestone',  img:'https://plus.unsplash.com/premium_photo-1663839412026-51a44cfadfb8?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D?w=900&auto=format&fit=crop&q=80',badgeL1:'MANY',   badgeL2:'HAPPY RETURNS',occTag:'Birthday',   occasionLbl:'A Milestone Celebration', icon:'✨' },
+    { id:'b2', name:'Milestone',  img:'https://images.unsplash.com/photo-1464349153735-7db50ed83c84?w=900&auto=format&fit=crop&q=80',badgeL1:'MANY',   badgeL2:'HAPPY RETURNS',occTag:'Birthday',   occasionLbl:'A Milestone Celebration', icon:'✨' },
+    { id:'b3', name:'Warmth',     img:'https://images.unsplash.com/photo-1558301211-0d8c8ddee6ec?q=80&w=636&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D?w=900&auto=format&fit=crop&q=80',badgeL1:'WITH',   badgeL2:'WARM WISHES',  occTag:'Birthday',   occasionLbl:'A Day to Cherish',        icon:'🌟' },
+    { id:'b4', name:'Radiance',   img:'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=900&auto=format&fit=crop&q=80',badgeL1:'HAPPY',  badgeL2:'BIRTHDAY',     occTag:'Birthday',   occasionLbl:'Day of Joy & Grace',      icon:'🌸' },
+    { id:'b5', name:'Golden',     img:'https://plus.unsplash.com/premium_photo-1677221924410-0d27f4940396?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D?w=900&auto=format&fit=crop&q=80',badgeL1:'GOLDEN', badgeL2:'WISHES',       occTag:'Birthday',   occasionLbl:'Birthday Blessings',      icon:'💛' }
+  ],
+  marriage: [
+    { id:'m1', name:'Eternal',    img:'https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=900&auto=format&fit=crop&q=80',badgeL1:'HAPPY',  badgeL2:'ANNIVERSARY',  occTag:'Anniversary',occasionLbl:'Wedding Anniversary',     icon:'💍' },
+    { id:'m2', name:'Golden Bond',img:'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=900&auto=format&fit=crop&q=80',badgeL1:'GOLDEN', badgeL2:'BLESSINGS',    occTag:'Anniversary',occasionLbl:'With Warmest Wishes',      icon:'✨' },
+    { id:'m3', name:'Harmony',    img:'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?w=900&auto=format&fit=crop&q=80',badgeL1:'LOVE &', badgeL2:'JOY',          occTag:'Anniversary',occasionLbl:'Anniversary Greetings',    icon:'🌹' },
+    { id:'m4', name:'Timeless',   img:'https://images.unsplash.com/photo-1606800052052-a08af7148866?w=900&auto=format&fit=crop&q=80',badgeL1:'WITH',   badgeL2:'LOVE',         occTag:'Anniversary',occasionLbl:'A Timeless Celebration',   icon:'💐' },
+    { id:'m5', name:'Radiant',    img:'https://images.unsplash.com/photo-1523438885200-e635ba2c371e?w=900&auto=format&fit=crop&q=80',badgeL1:'EVER',   badgeL2:'AFTER',        occTag:'Anniversary',occasionLbl:'Anniversary Joy',          icon:'🌷' }
+  ],
+  showroom: [
+    { id:'s1', name:'Milestone',  img:'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=900&auto=format&fit=crop&q=80',badgeL1:'SHOWROOM',badgeL2:'ANNIVERSARY', occTag:'Milestone',  occasionLbl:'Showroom Anniversary',    icon:'🏢' },
+    { id:'s2', name:'Excellence', img:'https://images.unsplash.com/photo-1497366216548-37526070297c?w=900&auto=format&fit=crop&q=80',badgeL1:'YEARS OF',badgeL2:'EXCELLENCE',  occTag:'Excellence', occasionLbl:'A Legacy of Excellence',  icon:'⭐' },
+    { id:'s3', name:'Growth',     img:'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=900&auto=format&fit=crop&q=80',badgeL1:'PROUD',  badgeL2:'PARTNER',      occTag:'Growth',     occasionLbl:'Partnership Milestone',   icon:'📈' },
+    { id:'s4', name:'Vision',     img:'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=900&auto=format&fit=crop&q=80',badgeL1:'BRIGHT',  badgeL2:'FUTURE',       occTag:'Vision',     occasionLbl:'A Vision Celebrated',     icon:'🔮' }
+  ],
+  diwali: [
+    { id:'d1', name:'Diyas',      img:'https://images.unsplash.com/photo-1605292356183-a77d0a9c9d1d?q=80&w=712&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D=900&auto=format&fit=crop&q=80',badgeL1:'HAPPY',  badgeL2:'DIWALI',       occTag:'Diwali',     occasionLbl:'Festival of Lights',      icon:'🪔' },
+    { id:'d2', name:'Deepawali',  img:'https://plus.unsplash.com/premium_photo-1698500034742-098f7fc04163?q=80&w=688&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D?w=900&auto=format&fit=crop&q=80',badgeL1:'SHUBH',   badgeL2:'DEEPAWALI',    occTag:'Deepawali',  occasionLbl:'Shubh Deepawali',         icon:'✨' },
+    { id:'d3', name:'Festive',    img:'https://images.unsplash.com/photo-1635192592106-77a5aacbe1a3?q=80&w=1069&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D?w=900&auto=format&fit=crop&q=80',badgeL1:'DIWALI', badgeL2:'GREETINGS',    occTag:'Festival',   occasionLbl:'Diwali Celebrations',     icon:'🎆' },
+    { id:'d4', name:'Lakshmi',    img:'https://images.unsplash.com/photo-1606285461069-80ba562575dd?q=80&w=686&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D?w=900&auto=format&fit=crop&q=80',badgeL1:'LAKSHMI', badgeL2:'BLESSINGS',    occTag:'Diwali',     occasionLbl:'Blessings of Diwali',     icon:'🌸' }
+  ],
+  newyear: [
+    { id:'n1', name:'Dawn',       img:'https://plus.unsplash.com/premium_photo-1663840297088-5b76140d74ba?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D?w=900&auto=format&fit=crop&q=80',badgeL1:'HAPPY',  badgeL2:'NEW YEAR',     occTag:'New Year',   occasionLbl:'New Year Greetings',      icon:'🎆' },
+    { id:'n2', name:'Promise',    img:'https://plus.unsplash.com/premium_photo-1663840297178-4dc221ab4b03?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D?w=900&auto=format&fit=crop&q=80',badgeL1:'NEW YEAR',badgeL2:'BLESSINGS',   occTag:'New Year',   occasionLbl:'A Year Full of Promise',  icon:'✨' },
+    { id:'n3', name:'Cheers',     img:'https://images.unsplash.com/photo-1520316750891-270e081d94d8?q=80&w=1296&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D?w=900&auto=format&fit=crop&q=80',badgeL1:'CHEERS',  badgeL2:'TO YOU',       occTag:'New Year',   occasionLbl:'New Year Celebrations',   icon:'🥂' },
+    { id:'n4', name:'Horizon',    img:'https://plus.unsplash.com/premium_photo-1661274114223-44b3be45ad91?q=80&w=880&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D?w=900&auto=format&fit=crop&q=80',badgeL1:'BRIGHT', badgeL2:'NEW YEAR',     occTag:'New Year',   occasionLbl:'A Brilliant New Chapter', icon:'🌅' }
+  ],
+  holi: [
+    { id:'h1', name:'Colours',    img:'https://images.unsplash.com/photo-1616813769023-d0557572ddbe?q=80&w=688&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D?w=900&auto=format&fit=crop&q=80',badgeL1:'HAPPY',  badgeL2:'HOLI',         occTag:'Holi',       occasionLbl:'Festival of Colours',     icon:'🎨' },
+    { id:'h2', name:'Joy',        img:'https://images.unsplash.com/photo-1551757891-24a8dabd2708?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D?w=900&auto=format&fit=crop&q=80',badgeL1:'RANG',   badgeL2:'BARSE',        occTag:'Holi',       occasionLbl:'Holi Celebrations',       icon:'🌈' },
+    { id:'h3', name:'Spring',     img:'https://images.unsplash.com/photo-1617184003170-1f266c325ff3?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D?w=900&auto=format&fit=crop&q=80',badgeL1:'HOLI',   badgeL2:'GREETINGS',    occTag:'Holi',       occasionLbl:'Spring Festival',         icon:'🌺' }
+  ],
+  workanniversary: [
+    { id:'w1', name:'Milestone',  img:'https://images.unsplash.com/photo-1644229949667-60a778a206ab?q=80&w=1172&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D?w=900&auto=format&fit=crop&q=80',badgeL1:'WORK',   badgeL2:'ANNIVERSARY',  occTag:'Milestone',  occasionLbl:'Work Anniversary',        icon:'🏆' },
+    { id:'w2', name:'Excellence', img:'https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=900&auto=format&fit=crop&q=80',badgeL1:'YEARS OF',badgeL2:'EXCELLENCE',  occTag:'Excellence', occasionLbl:'A Career of Excellence',  icon:'⭐' },
+    { id:'w3', name:'Journey',    img:'https://images.unsplash.com/photo-1669477377105-0736689c9935?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D?w=900&auto=format&fit=crop&q=80',badgeL1:'PROUD',  badgeL2:'TEAM',         occTag:'Journey',    occasionLbl:'Work Anniversary Wishes', icon:'🌟' },
+    { id:'w4', name:'Legacy',     img:'https://plus.unsplash.com/premium_photo-1667514634205-fda5453a91ff?q=80&w=1172&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D?w=900&auto=format&fit=crop&q=80',badgeL1:'BUILDING',badgeL2:'LEGACIES',     occTag:'Legacy',     occasionLbl:'A Legacy in the Making',  icon:'🎯' }
+  ],
+  thankyou: [
+    { id:'t1', name:'Gratitude',  img:'https://images.unsplash.com/photo-1668027400307-c316968e8015?q=80&w=1171&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D?w=900&auto=format&fit=crop&q=80',badgeL1:'THANK',  badgeL2:'YOU',          occTag:'Gratitude',  occasionLbl:'With Deep Gratitude',     icon:'🙏' },
+    { id:'t2', name:'Appreciation',img:'https://plus.unsplash.com/premium_photo-1733259823567-9b681f9dd76e?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D?w=900&auto=format&fit=crop&q=80',badgeL1:'TRULY', badgeL2:'GRATEFUL',     occTag:'Appreciation',occasionLbl:'An Expression of Thanks', icon:'💛' },
+    { id:'t3', name:'Bond',       img:'https://images.unsplash.com/photo-1594723768087-96f21e7887a0?q=80&w=735&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D?w=900&auto=format&fit=crop&q=80',badgeL1:'WITH',   badgeL2:'GRATITUDE',    occTag:'Thank You',  occasionLbl:'Thank You Greetings',     icon:'🌸' }
+  ]
+};
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   TITLES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+const TITLES = {
+  birthday:       ['Wishing You A <span class="gs">Luminous Birthday</span>','Celebrating Your <span class="gs">Remarkable Journey</span>','A Celebration <span class="gs">Filled With Joy</span>','Shining Bright <span class="gs">On Your Day</span>','A Golden <span class="gs">Day Awaits You</span>'],
+  marriage:       ['Celebrating Your <span class="gs">Beautiful Journey</span>','A Union Blessed <span class="gs">With Grace</span>','To Love &amp; <span class="gs">Lasting Prosperity</span>','Love That Grows <span class="gs">More Beautiful</span>','Together Is Our <span class="gs">Favourite Place</span>'],
+  showroom:       ['','A Legacy That <span class="gs">Truly Inspires</span>','Growing Stronger <span class="gs">Together</span>','The Future Is <span class="gs">Brilliantly Yours</span>'],
+  diwali:         ['Light, Joy &amp; <span class="gs">Prosperity</span>','Wishing You A <span class="gs">Shubh Deepawali</span>','Sparkle, Shine &amp; <span class="gs">Celebrate</span>','May Lakshmi\'s <span class="gs">Grace Be With You</span>'],
+  newyear:        ['Welcome A <span class="gs">Glorious New Year</span>','A Fresh Start &amp; <span class="gs">Infinite Possibility</span>','To New <span class="gs">Beginnings &amp; Beyond</span>','The Best <span class="gs">Is Yet to Come</span>'],
+  holi:           ['Play, Splash &amp; <span class="gs">Celebrate</span>','May Colours <span class="gs">Fill Your World</span>','A Season of <span class="gs">Joy &amp; Colour</span>'],
+  workanniversary:['','','A Journey <span class="gs">Worth Celebrating</span>','Building <span class="gs">Something Great</span>'],
+  thankyou:       ['Our Deepest <span class="gs">Thank You</span>','You Make the <span class="gs">Difference</span>','Thank You for <span class="gs">Everything</span>']
+};
+
+function buildTitle(occ, idx, ord, wOrd) {
+  if (occ === 'showroom') {
+    return idx === 0
+      ? 'Celebrating the <span class="gs">' + ord + ' Anniversary</span>'
+      : (TITLES.showroom[idx] || 'Growing Stronger <span class="gs">Together</span>');
+  }
+  if (occ === 'workanniversary') {
+    if (idx === 0) return 'Celebrating Your <span class="gs">' + wOrd + ' Year</span> With Us';
+    if (idx === 1) return wOrd + ' Years of <span class="gs">Outstanding Work</span>';
+    return TITLES.workanniversary[idx] || 'A Journey <span class="gs">Worth Celebrating</span>';
+  }
+  return (TITLES[occ] || [])[idx] || 'With Our <span class="gs">Warmest Wishes</span>';
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   SMART MESSAGE ENGINE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+const MSG = (() => {
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  const DB = {
+    birthday: {
+      professional: ['We are delighted to extend our warmest birthday wishes to you. Your continued trust and partnership have been integral to the growth of AIS Windows, and on this special occasion we celebrate not just the date, but the distinguished professional you are. May the year ahead bring you exceptional success, robust health, and every achievement you have envisioned.','On behalf of the entire AIS Windows team, we extend our most sincere birthday greetings. Your commitment to excellence and the integrity with which you conduct your work continue to inspire all of us. May this birthday mark the beginning of your most productive and fulfilling year yet.'],
+      warm: ['Happy Birthday! Today we celebrate not just a day on the calendar but a person who has made a real difference to everyone around them. Your warmth and the genuine spirit you bring to every interaction make you someone truly worth celebrating. May your day be filled with joy, laughter, and the company of those you love most.','Wishing you a birthday as bright and beautiful as the kindness you so freely give. From everyone at AIS Windows, we send our warmest wishes for a day that feels as wonderful as you make every interaction feel. May this year bring you all the happiness you so richly deserve.'],
+      celebratory: ['Happy Birthday! It\'s time to celebrate the amazing person you are — and what a celebration it should be! Your energy, your spirit, and your incredible drive make every day more exciting. May this birthday be the start of the most spectacular year of your life, filled with victories, laughter, and unforgettable moments!','It\'s your birthday, and the whole AIS Windows family is celebrating with you! You deserve every bit of joy, every cheer, and every wonderful surprise this day has in store. Here\'s to a year ahead that exceeds all your expectations — bigger, bolder, and more brilliant than ever before!'],
+      inspirational: ['Every year adds a new layer of wisdom, experience, and strength to the remarkable person you already are. Like gold that grows more valuable with time, your best is always ahead of you. On your birthday, AIS Windows celebrates the journey you have walked and looks forward with great excitement to all you will achieve in the year to come.','Greatness is not a destination — it is a daily practice, and you demonstrate it every single day. On your birthday, AIS Windows salutes the vision and tenacity that define you, and sends heartfelt wishes for a year in which every dream finds its fullest expression.']
+    },
+    marriage: {
+      professional: ['On behalf of AIS Windows, we extend our warmest congratulations on your wedding anniversary. The strength and harmony of a lasting partnership are qualities we deeply admire, and your relationship reflects both in the most graceful way. May this milestone be the occasion for joyful reflections and the promise of even more wonderful years together.','AIS Windows is delighted to join in the celebration of your wedding anniversary. A commitment sustained with care, respect, and mutual devotion is one of life\'s greatest achievements. We extend our most sincere wishes for continued happiness, good health, and a future as beautiful as the journey you have shared.'],
+      warm: ['Happy Anniversary! There is something truly beautiful about two people who choose each other, year after year, with the same love and devotion they began with. May your special day be filled with tender moments, warm memories, and the quiet joy of knowing how deeply you are loved. From all of us at AIS Windows, with heartfelt warmth.','What a beautiful thing it is to celebrate love that grows richer with every passing year. On your anniversary, we at AIS Windows send our warmest wishes and hope that today is filled with all the little things that make life truly wonderful — laughter, love, and the company of the one who matters most.'],
+      celebratory: ['Happy Anniversary — it\'s time to celebrate! Love as beautiful and enduring as yours deserves nothing less than the grandest of celebrations. May this anniversary be filled with cherished memories and the wonderful anticipation of all the adventures still ahead. Congratulations from the entire AIS Windows family!','Celebrating love, celebrating togetherness, celebrating YOU! Happy Anniversary from AIS Windows. May this milestone be the most memorable one yet, filled with joy, laughter, and the knowledge that the very best chapters of your story are still to be written.'],
+      inspirational: ['The most enduring partnerships are built on trust, respect, and the daily choice to show up for each other. Your marriage is a masterclass in all three. On this anniversary, AIS Windows celebrates a union that inspires everyone who witnesses it, and wishes you a future as luminous as the love you share.','Some stories become more compelling with every chapter, and yours is one of them. On your anniversary, AIS Windows celebrates the beautiful narrative you are writing together — one of love, resilience, and the courage to keep choosing each other. May the chapters ahead be your most extraordinary yet.']
+    },
+    showroom: {
+      professional: ['This milestone is a testament to the disciplined execution, customer focus, and professional excellence that have defined your showroom from its very first day. AIS Windows is proud to be your partner in this journey and looks forward to many more years of shared growth, mutual trust, and outstanding results.','Sustained success of this calibre is the result of consistent effort, sound leadership, and an unwavering commitment to quality. We are honoured to count your showroom among our most valued partners and look forward to the continued excellence that defines your work.'],
+      warm: ['What a beautiful journey it has been! We at AIS Windows are genuinely proud to have been part of this story, watching your showroom grow from strength to strength. Happy Anniversary, and here\'s to many more years of wonderful collaboration!','Your showroom is so much more than a business — it is a reflection of your passion, your dedication, and the genuine relationships you have built. AIS Windows is deeply proud of this partnership and excited about the beautiful chapters still ahead.'],
+      celebratory: ['Your showroom has become a benchmark of quality and service, and this anniversary deserves to be celebrated in the grandest style! AIS Windows raises a toast to your incredible achievement and to the exciting years of growth and success that lie ahead!','This is a milestone to be celebrated with tremendous pride. It is a reflection of your vision, your team, and your relentless commitment to being the best. Let the celebrations begin — you have more than earned them!'],
+      inspirational: ['This milestone is not merely a commercial achievement — it is a legacy being built, one customer relationship, one quality product, one inspired decision at a time. AIS Windows is proud to stand beside a partner who understands that true success is measured not just in years but in the lives touched.','Great businesses are not built overnight — they are built with vision, with integrity, and with the willingness to show up and give the best every single day. AIS Windows celebrates the extraordinary foundation you have laid and the even greater legacy you are creating.']
+    },
+    diwali: {
+      professional: ['On the auspicious occasion of Diwali, AIS Windows extends its warmest festive greetings. This festival of lights symbolises the enduring triumph of knowledge, wisdom, and righteous purpose — values that we strive to embody in our work and partnerships every day. May Goddess Lakshmi bless your business with abundant prosperity and your family with enduring happiness.','AIS Windows wishes you and your family a very joyous and prosperous Diwali. This sacred festival is a beautiful reminder of the light that purposeful work and genuine relationships bring into our lives. We are grateful for your valued partnership and wish you a festive season filled with joy, peace, and exceptional success.'],
+      warm: ['Wishing you a Diwali filled with the warmth of diyas, the sweetness of mithai, and the laughter of family and friends gathered close. May the light of this beautiful festival find its way into every corner of your home and heart. From the AIS Windows family to yours — Happy Diwali!','Happy Diwali! May your home sparkle with the glow of a thousand diyas, your heart overflow with gratitude, and your family enjoy every beautiful moment of this joyous festival. We feel truly blessed to have you as part of the AIS Windows family.'],
+      celebratory: ['Happy Diwali! Let the fireworks begin, the sweets be shared, and the diyas burn bright! May Goddess Lakshmi shower your home and business with abundance, joy, and spectacular success this festive season and throughout the year!','It\'s Diwali — the most beautiful, the most joyful, the most spectacular festival of them all! AIS Windows wishes you a celebration as dazzling as the fireworks and as sweet as the finest mithai. May every moment of this festive season be pure magic!'],
+      inspirational: ['Diwali teaches us that light does not merely illuminate a room — it transforms it. In the same way, the work we do, the relationships we build, and the integrity with which we conduct our lives can transform everything around us. May this Diwali renew your purpose and remind you of the extraordinary impact your light has on the world.','A single diya can illuminate an entire room — and a single act of excellence, integrity, or kindness can illuminate an entire career. This Diwali, AIS Windows celebrates not just the festival but the light you bring to everything you do. May the year ahead be your most luminous yet.']
+    },
+    newyear: {
+      professional: ['As we step into the new year, AIS Windows extends its most sincere wishes for your continued success, good health, and professional fulfilment. The partnership we share is one we deeply value, and we look forward with great optimism to the opportunities and achievements the coming year will bring.','On behalf of AIS Windows, we wish you a very Happy New Year. The year ahead holds tremendous promise, and we are confident that your commitment to excellence will continue to yield outstanding results. We look forward to another year of strong partnership, mutual growth, and shared achievement.'],
+      warm: ['Happy New Year! May the year ahead be filled with beautiful moments, warm connections, and all the small joys that make life truly rich. We at AIS Windows are grateful for the warmth you bring to our partnership and hope that the new year returns that warmth to you tenfold.','Wishing you a New Year that feels as wonderful as a fresh start always does — full of possibility, full of hope, and full of the quiet joy of knowing that the best is still to come. From everyone at AIS Windows, with warm and heartfelt wishes.'],
+      celebratory: ['Happy New Year! Out with the old and in with the absolutely spectacular — because this year is going to be extraordinary! AIS Windows raises a toast to you and the incredible things you are going to achieve. May every month bring a new victory and every day a reason to celebrate!','The new year is here and the possibilities are endless! Happy New Year from AIS Windows — may this be the year you achieve everything you have been building toward and create memories that will make you smile for years to come!'],
+      inspirational: ['A new year is not merely a change of date — it is an invitation to reimagine what is possible, to set bolder goals, and to pursue them with renewed conviction. AIS Windows steps into this new chapter with you, inspired by the journey so far and energised by the extraordinary potential of what lies ahead.','Every great achievement begins with the decision to try — and every new year is the perfect moment to make that decision again, with more wisdom, more courage, and more clarity of purpose than the year before. AIS Windows wishes you a year of inspired action, meaningful growth, and a vision fully realised.']
+    },
+    holi: {
+      professional: ['On the joyous occasion of Holi, AIS Windows extends warm festive greetings to you and your family. This vibrant festival of colours is a celebration of life, renewal, and the bonds that connect us — values that are central to the partnership we share. May the spirit of Holi bring freshness and new energy to all your endeavours.','AIS Windows wishes you a very Happy Holi. This beautiful festival reminds us of the joy that comes from celebrating together and the renewal that each new season brings. May the colours of Holi fill your life with energy, optimism, and the promise of wonderful things ahead.'],
+      warm: ['Happy Holi! May the colours of this beautiful festival paint your world in every shade of joy, love, and laughter. Holi is a time for letting go, celebrating freely, and being fully present with the people who matter most. Warmest wishes from the AIS Windows family!','Wishing you a Holi as vibrant and joyful as the person you are! May the colours fly freely, the laughter ring loud, and the sweetness of the season fill your home with warmth and happiness.'],
+      celebratory: ['Happy Holi — let the colours fly! May your celebration be the most joyful, most vibrant, and most memorable one yet! Splash the colours freely, eat the sweets enthusiastically, and celebrate the absolute joy of this spectacular festival!','Rang barse, colours everywhere, and joy in every direction — Happy Holi! May this spectacular festival bring you an abundance of colour, laughter, and the pure exhilaration of celebrating life at its most vibrant.'],
+      inspirational: ['Holi reminds us that beauty comes in every colour — and that the most extraordinary lives are lived in full, vibrant colour. May this festival inspire you to embrace every hue of experience and colour your year ahead with the brightest shades of purpose, passion, and joy.','Every colour in a Holi celebration has its own beauty, and together they create something extraordinary. May your canvas always be brilliantly, courageously colourful. Happy Holi from AIS Windows.']
+    },
+    workanniversary: {
+      professional: ['This anniversary is a reflection of your commitment, your professionalism, and the genuine care you bring to your work every single day. AIS Windows is deeply grateful for your contributions and looks forward with great enthusiasm to the continued journey ahead.','Years of consistent dedication, professional excellence, and meaningful contribution is a milestone worthy of the highest recognition. Your work has made a tangible and lasting difference, and we are honoured to have you as part of this team.'],
+      warm: ['Time flies when you are doing meaningful work alongside wonderful people — and every year with you has been exactly that. We at AIS Windows are so grateful for your warmth, your dedication, and the unique gifts you bring to our team every day.','Today we celebrate not just the time you have given but the heart, the talent, and the genuine care you bring to everything you do. AIS Windows is so much better for having you, and we simply want to say: thank you, from the bottom of our hearts.'],
+      celebratory: ['Work anniversary time — time to celebrate! Years of outstanding work, incredible dedication, and making every project better just by being involved — that absolutely deserves the grandest celebration. AIS Windows raises a toast to you and your remarkable journey!','You have achieved so much, contributed so powerfully, and made AIS Windows a better place in so many ways. Today we celebrate all of it — loudly, proudly, and with tremendous gratitude!'],
+      inspirational: ['The most meaningful careers are built one courageous day at a time — and you have built something truly significant. Your dedication, your growth, and the quiet excellence with which you approach your work are an inspiration to everyone around you.','A work anniversary is a chapter worth reading slowly — because every page of your journey with AIS Windows has been written with purpose, integrity, and a commitment to excellence. We celebrate not just the years but the extraordinary person who has made each of them count.']
+    },
+    thankyou: {
+      professional: ['AIS Windows extends its most sincere gratitude for the invaluable support, trust, and partnership you have extended to us. Your contribution has been instrumental in our shared success, and we want to formally acknowledge the difference your involvement has made.','On behalf of the entire AIS Windows team, we wish to express our deepest appreciation for your partnership and the confidence you have placed in us. The trust you extend is something we do not take lightly, and we remain committed to delivering the excellence that your support deserves.'],
+      warm: ['From the bottom of our hearts, thank you. Thank you for your trust, your warmth, and for being the kind of partner who makes every collaboration feel like a genuine pleasure. At AIS Windows, we never take for granted the wonderful relationships we have built, and yours is one we hold especially dear.','Some thank-yous simply cannot be said enough — and this is one of them. Your kindness, your loyalty, and the genuine spirit you bring to everything you do have made a real difference to all of us at AIS Windows.'],
+      celebratory: ['A great big THANK YOU from the entire AIS Windows family! Your support, your enthusiasm, and your incredible partnership have been a game-changer, and we want to celebrate you and express our enormous gratitude. You have made a real difference!','THANK YOU — and we mean that in the most enthusiastic and heartfelt way possible! Your partnership, your trust, and the energy you bring to everything you do have made an enormous impact on AIS Windows.'],
+      inspirational: ['Gratitude, at its deepest, is the recognition that we do not succeed alone — that every meaningful achievement is built on the foundation of trust, collaboration, and the generosity of those who believe in us. You have been that foundation for AIS Windows, and we are profoundly grateful.','The most powerful partnerships are built on trust, on shared values, and on the genuine belief that we are stronger together. You have been that kind of partner to AIS Windows, and we want you to know that your contribution has mattered deeply.']
+    }
+  };
+  return {
+    generate(occ, tone) {
+      const ok = occ in DB ? occ : 'birthday';
+      const tk = tone in DB[ok] ? tone : 'professional';
+      return pick(DB[ok][tk]);
+    }
+  };
+})();
+
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   FILE UPLOAD HANDLERS
+   User explicitly selects logo.png and
+   signature.png — FileReader converts to
+   base64 which works on file:// protocol
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function bindAssetUploads() {
+  function handleUpload(inputId, boxId, statusId, previewId, onLoad) {
+    const input   = document.getElementById(inputId);
+    const box     = document.getElementById(boxId);
+    const status  = document.getElementById(statusId);
+    const preview = document.getElementById(previewId);
+    if (!input) return;
+    input.addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const b64 = ev.target.result;
+        onLoad(b64);
+        // Update UI
+        box.classList.add('has-file');
+        status.textContent = file.name;
+        preview.src = b64;
+        // Regenerate card if one exists
+        const card = document.getElementById('greetingCard');
+        if (card && State.ready) UI.generate();
+        toast('Loaded: ' + file.name, 'success');
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  handleUpload('logoFileInput',  'logoUploadBox',  'logoStatus', 'logoPreview',
+    b64 => { LOGO_B64 = b64; });
+
+  handleUpload('sigFileInput',   'sigUploadBox',   'sigStatus',  'sigPreview',
+    b64 => { SIG_B64 = b64; });
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   STATE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+const State = { occasion:'birthday', tmplIdx:0, layout:'classic', theme:'cream', tone:'professional', ready:false };
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   UTILITIES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function getOrdinal(val) {
+  const n = Math.max(1, parseInt(String(val).replace(/\D/g,''), 10) || 1);
+  const s = ['th','st','nd','rd'], v = n % 100;
+  return n + (s[(v-20)%10] || s[v] || s[0]);
+}
+
+function toast(msg, type='info') {
+  const wrap = document.getElementById('toastWrap');
+  const icons = { success:'fa-check-circle', error:'fa-exclamation-circle', info:'fa-info-circle' };
+  const el = document.createElement('div');
+  el.className = 'toast is-' + type;
+  el.innerHTML = '<i class="fas ' + (icons[type]||icons.info) + '" style="font-size:10px;flex-shrink:0"></i>' + msg;
+  wrap.appendChild(el);
+  const t = setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 4200);
+  el.addEventListener('click', () => { clearTimeout(t); if (el.parentNode) el.parentNode.removeChild(el); });
+}
+
+function showLoader(txt) { document.getElementById('ldText').textContent = txt; document.getElementById('ldOverlay').classList.add('show'); }
+function hideLoader()    { document.getElementById('ldOverlay').classList.remove('show'); }
+function setExport(on)   { document.getElementById('btnPdf').disabled = !on; document.getElementById('btnImg').disabled = !on; }
+
+let _rsz;
+function scaleCard() {
+  const card = document.getElementById('greetingCard');
+  if (!card) return;
+  const stage = document.getElementById('cardStage');
+  const avail = stage.clientWidth - 80;
+  if (avail < 490) {
+    const sc = Math.max(0.65, avail / 490);
+    card.style.transform = 'scale(' + sc + ')';
+    card.style.transformOrigin = 'top center';
+    card.style.marginBottom = '-' + (686 * (1 - sc)) + 'px';
+  } else {
+    card.style.transform = '';
+    card.style.marginBottom = '';
+  }
+}
+window.addEventListener('resize', () => { clearTimeout(_rsz); _rsz = setTimeout(scaleCard, 120); });
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   CARD HTML HELPERS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function makeBadge(t) {
+  return '<div class="cb-badge"><div class="cb-badge-outer"></div><div class="cb-badge-ring"></div>'
+    + '<div class="cb-badge-inner"><span class="badge-l1">' + t.badgeL1 + '</span>'
+    + '<span class="badge-l2">' + t.badgeL2 + '</span></div></div>';
+}
+
+function makeShared(tmpl, name, titleHTML, msgText, isDark) {
+  // Use cached base64 if available, else inline SVG fallback
+  const sigSrc = SIG_B64 || svgURI(isDark ? SIG_LIGHT : SIG_DARK);
+  return '<div class="cb-rule"></div>'
+    + '<div class="cb-ornament">&#x2726;</div>'
+    + '<div class="cb-occ-label">' + tmpl.occasionLbl + '</div>'
+    + '<div class="cb-dear">Dear ' + name + ',</div>'
+    + '<h2 class="cb-title">' + titleHTML + '</h2>'
+    + '<div class="cb-accent"><div class="cb-accent-bar"></div><div class="cb-accent-dot"></div><div class="cb-accent-dot"></div></div>'
+    + '<p class="cb-msg">' + msgText + '</p>'
+    + '<div class="cb-sig">'
+    + '<img class="cb-sig-img" src="' + sigSrc + '" width="110" height="26" alt="Signature">'
+    + '<div class="cb-sig-name">Sanju G</div>'
+    + '<div class="cb-sig-role">HEAD &#x2013; CHANNEL MANAGEMENT<br>ACTIVATION &amp; ENABLEMENT</div>'
+    + '<div class="cb-sig-co">AIS Windows | A Division of Asahi India Glass Ltd.</div>'
+    + '</div>';
+}
+
+function makeFooter() {
+  return '<div class="cf-bar"><span class="cf-gem">&#x2726;</span> Excellence in Every Detail &nbsp;&middot;&nbsp; Since 1987 <span class="cf-gem">&#x2726;</span></div>';
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   UI CONTROLLER
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+const UI = {
+  init() { this._bindEvents(); this._renderTemplates('birthday'); setExport(false); },
+
+  _bindEvents() {
+    document.getElementById('fOccasion').addEventListener('change', e => {
+      State.occasion = e.target.value;
+      const list = TEMPLATES[State.occasion] || [];
+      if (State.tmplIdx >= list.length) State.tmplIdx = 0;
+      this._renderTemplates(State.occasion);
+      this._toggleCond(State.occasion);
+      this._dirty();
+    });
+    document.querySelectorAll('.layout-opt').forEach(el => el.addEventListener('click', () => {
+      document.querySelectorAll('.layout-opt').forEach(x => x.classList.remove('is-selected'));
+      el.classList.add('is-selected'); State.layout = el.dataset.layout; this._dirty();
+    }));
+    document.querySelectorAll('.theme-swatch').forEach(el => el.addEventListener('click', () => {
+      document.querySelectorAll('.theme-swatch').forEach(x => x.classList.remove('is-selected'));
+      el.classList.add('is-selected'); State.theme = el.dataset.theme; this._dirty();
+    }));
+    document.querySelectorAll('.tone-opt').forEach(el => el.addEventListener('click', () => {
+      document.querySelectorAll('.tone-opt').forEach(x => x.classList.remove('is-selected'));
+      el.classList.add('is-selected'); State.tone = el.dataset.tone;
+    }));
+    document.getElementById('btnGenerate').addEventListener('click', () => this.generate());
+    document.getElementById('btnPdf').addEventListener('click',      () => Exporter.pdf());
+    document.getElementById('btnImg').addEventListener('click',      () => Exporter.image());
+    document.getElementById('btnReset').addEventListener('click',    () => this.reset());
+    document.getElementById('btnAI').addEventListener('click',       () => this.smartMsg());
+    ['fName','fShowroom','fYear','fWorkYear','fMsg'].forEach(id => {
+      const el = document.getElementById(id); if (el) el.addEventListener('input', () => this._dirty());
+    });
+  },
+
+  _toggleCond(occ) {
+    document.getElementById('condShowroom').classList.toggle('show', occ === 'showroom');
+    document.getElementById('condWork').classList.toggle('show', occ === 'workanniversary');
+  },
+  _dirty() { State.ready = false; setExport(false); },
+
+  _renderTemplates(occ) {
+    const grid = document.getElementById('tmplGrid');
+    const list = TEMPLATES[occ] || [];
+    if (!list.length) { grid.innerHTML = '<div style="font-size:10px;color:#aaa;padding:4px">No templates</div>'; return; }
+    const existing = grid.querySelectorAll('.tmpl-opt');
+    if (existing.length === list.length && grid.dataset.occ === occ) {
+      existing.forEach((el, i) => el.classList.toggle('is-selected', i === State.tmplIdx));
+      return;
+    }
+    grid.dataset.occ = occ;
+    grid.innerHTML = '';
+    list.forEach((t, i) => {
+      const d = document.createElement('div');
+      d.className = 'tmpl-opt' + (i === State.tmplIdx ? ' is-selected' : '');
+      d.innerHTML = '<img class="tmpl-img" src="' + t.img + '" alt="' + t.name + '" loading="lazy">'
+        + '<div class="tmpl-overlay"></div><div class="tmpl-label">' + t.name + '</div>'
+        + '<div class="tmpl-check"><i class="fas fa-check" style="font-size:6px;color:#1a1a2e"></i></div>';
+      d.addEventListener('click', () => { State.tmplIdx = i; this._renderTemplates(State.occasion); this._dirty(); });
+      grid.appendChild(d);
+    });
+  },
+
+  _validate() {
+    let ok = true;
+    const n = document.getElementById('fName'), ne = document.getElementById('errName');
+    if (!n.value.trim()) { n.classList.add('is-error'); ne.classList.add('show'); ok = false; }
+    else { n.classList.remove('is-error'); ne.classList.remove('show'); }
+    if (State.occasion === 'showroom') {
+      const s = document.getElementById('fShowroom'), se = document.getElementById('errShowroom');
+      if (!s.value.trim()) { s.classList.add('is-error'); se.classList.add('show'); ok = false; }
+      else { s.classList.remove('is-error'); se.classList.remove('show'); }
+    }
+    return ok;
+  },
+
+  smartMsg() {
+    if (!this._validate()) { toast('Please fill in required fields first.', 'error'); return; }
+    const btn = document.getElementById('btnAI');
+    btn.classList.add('loading'); btn.disabled = true;
+    setTimeout(() => {
+      try {
+        const msg = MSG.generate(State.occasion, State.tone);
+        document.getElementById('fMsg').value = msg;
+        toast('Message generated — personalise it freely!', 'success');
+      } catch(e) { toast('Could not generate message. Please try again.', 'error'); }
+      finally { btn.classList.remove('loading'); btn.disabled = false; }
+    }, 700 + Math.floor(Math.random() * 500));
+  },
+
+  generate() {
+    if (!this._validate()) { toast('Please fill in all required fields.', 'error'); return; }
+    const name = document.getElementById('fName').value.trim();
+    const sr   = document.getElementById('fShowroom')?.value?.trim() || 'your esteemed showroom';
+    const ord  = getOrdinal(document.getElementById('fYear')?.value || '5');
+    const wOrd = getOrdinal(document.getElementById('fWorkYear')?.value || '5');
+    const customMsg = document.getElementById('fMsg').value.trim();
+    const list  = TEMPLATES[State.occasion] || [];
+    if (!list.length) { toast('No templates for this occasion.', 'error'); return; }
+    const tmpl = list[Math.min(State.tmplIdx, list.length - 1)];
+    const titleHTML = buildTitle(State.occasion, State.tmplIdx, ord, wOrd);
+    let msgText = customMsg || MSG.generate(State.occasion, State.tone);
+    if (!customMsg) {
+      if (State.occasion === 'showroom')       msgText = 'Congratulations on the ' + ord + ' Anniversary of ' + sr + '! ' + msgText;
+      if (State.occasion === 'workanniversary') msgText = 'On the occasion of your ' + wOrd + ' Work Anniversary, ' + msgText.charAt(0).toLowerCase() + msgText.slice(1);
+    }
+    CardRenderer.render({ tmpl, name, titleHTML, msgText, layout: State.layout, theme: State.theme });
+    State.ready = true; setExport(true); toast('Card generated!', 'success'); setTimeout(scaleCard, 120);
+  },
+
+  reset() {
+    document.getElementById('fOccasion').value = 'birthday';
+    document.getElementById('fName').value     = 'Mr. Arpit Sharma';
+    document.getElementById('fShowroom').value = 'Pune Flagship';
+    document.getElementById('fYear').value     = '5';
+    document.getElementById('fWorkYear').value = '5';
+    document.getElementById('fMsg').value      = '';
+    State.occasion='birthday'; State.tmplIdx=0; State.layout='classic';
+    State.theme='cream'; State.tone='professional'; State.ready=false;
+    document.querySelectorAll('.layout-opt').forEach(x=>x.classList.remove('is-selected'));
+    document.querySelector('[data-layout="classic"]').classList.add('is-selected');
+    document.querySelectorAll('.theme-swatch').forEach(x=>x.classList.remove('is-selected'));
+    document.querySelector('[data-theme="cream"]').classList.add('is-selected');
+    document.querySelectorAll('.tone-opt').forEach(x=>x.classList.remove('is-selected'));
+    document.querySelector('[data-tone="professional"]').classList.add('is-selected');
+    this._toggleCond('birthday');
+    delete document.getElementById('tmplGrid').dataset.occ;
+    this._renderTemplates('birthday');
+    this._dirty();
+    const ex = document.getElementById('greetingCard'); if (ex) ex.remove();
+    const em = document.getElementById('stageEmpty');   if (em) em.style.display = '';
+    document.querySelectorAll('.field-error.show').forEach(e => e.classList.remove('show'));
+    document.querySelectorAll('.form-ctrl.is-error').forEach(e => e.classList.remove('is-error'));
+    toast('Form reset.', 'info');
+  }
+};
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   CARD RENDERER
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+const CardRenderer = {
+  render({ tmpl, name, titleHTML, msgText, layout, theme }) {
+    const isDark = layout === 'fullbleed' || theme === 'midnight' || theme === 'emerald';
+    // Use cached base64 logo if available, else SVG
+    const logoSrc      = LOGO_B64 || svgURI(AIS_LOGO);
+    const logoSrcLight = LOGO_B64 || svgURI(AIS_LOGO_LIGHT);
+    const card = document.createElement('div');
+    card.id = 'greetingCard';
+    card.className = 'layout-' + layout + ' theme-' + theme;
+    if      (layout === 'classic')   card.innerHTML = this._classic(tmpl, name, titleHTML, msgText, isDark, logoSrc);
+    else if (layout === 'fullbleed') card.innerHTML = this._fullbleed(tmpl, name, titleHTML, msgText, logoSrcLight);
+    else                             card.innerHTML = this._minimal(tmpl, name, titleHTML, msgText, isDark, logoSrc);
+    const stage = document.getElementById('cardStage');
+    const ex = document.getElementById('greetingCard'); if (ex) ex.remove();
+    const em = document.getElementById('stageEmpty');   if (em) em.style.display = 'none';
+    stage.appendChild(card);
+  },
+
+  _classic(tmpl, name, titleHTML, msgText, isDark, logoSrc) {
+    return '<div class="card-frame"></div>'
+      + '<div class="ci-zone">'
+      + '<img class="ci-bg" src="' + tmpl.img + '" alt="" crossorigin="anonymous">'
+      + '<div class="ci-overlay"></div>'
+      + '<div class="ci-corner ci-corner-tl">' + svgCorner() + '</div>'
+      + '<div class="ci-corner ci-corner-tr">' + svgCorner() + '</div>'
+      + '<div class="ci-corner ci-corner-br">' + svgCorner() + '</div>'
+      + '<div class="ci-tag">' + tmpl.occTag + '</div>'
+      + '</div>'
+      + '<div class="cb"><div class="cb-header">'
+      + '<img class="card-logo" src="' + logoSrc + '" width="126" height="44" alt="AIS Windows">'
+      + makeBadge(tmpl) + '</div>'
+      + makeShared(tmpl, name, titleHTML, msgText, isDark)
+      + '</div>' + makeFooter();
+  },
+
+  _fullbleed(tmpl, name, titleHTML, msgText, logoSrc) {
+    return '<div class="card-frame"></div>'
+      + '<div class="fb-bg"><img src="' + tmpl.img + '" alt="" crossorigin="anonymous"><div class="fb-gradient"></div></div>'
+      + '<div class="fb-content"><div class="fb-top">'
+      + '<img class="card-logo" src="' + logoSrc + '" width="106" height="36" alt="AIS Windows">'
+      + makeBadge(tmpl) + '</div>'
+      + '<div class="fb-body">' + makeShared(tmpl, name, titleHTML, msgText, true) + '</div>'
+      + '</div>' + makeFooter();
+  },
+
+  _minimal(tmpl, name, titleHTML, msgText, isDark, logoSrc) {
+    return '<div class="card-frame"></div><div class="mn-bg"></div><div class="mn-pattern"></div>'
+      + '<div class="mn-content"><div class="mn-header">'
+      + '<img class="card-logo" src="' + logoSrc + '" width="116" height="40" alt="AIS Windows">'
+      + makeBadge(tmpl) + '</div>'
+      + '<div class="mn-emblem"><span class="mn-emblem-icon">' + (tmpl.icon || '&#x2726;') + '</span></div>'
+      + '<div class="mn-divider"><div class="mn-divider-line"></div><div class="mn-divider-gem"></div><div class="mn-divider-line"></div></div>'
+      + makeShared(tmpl, name, titleHTML, msgText, isDark)
+      + '</div>' + makeFooter();
+  }
+};
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   EXPORTER
+   - logo.png & signature.png are already
+     base64 data URIs (loaded at startup),
+     so html2canvas reads them fine.
+   - Only Unsplash images need canvas trick.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+async function preloadRemoteImages(container) {
+  const promises = [];
+  container.querySelectorAll('img[src^="http"]').forEach(img => {
+    const src = img.getAttribute('src');
+    if (!src) return;
+    promises.push(new Promise(resolve => {
+      const ti = new Image();
+      ti.crossOrigin = 'anonymous';
+      ti.onload = () => {
+        try {
+          const c = document.createElement('canvas');
+          c.width  = ti.naturalWidth  || 800;
+          c.height = ti.naturalHeight || 600;
+          c.getContext('2d').drawImage(ti, 0, 0);
+          img.src = c.toDataURL('image/jpeg', 0.92);
+        } catch(e) { /* tainted — keep original */ }
+        resolve();
+      };
+      ti.onerror = () => {
+        img.style.cssText = 'display:block;background:linear-gradient(135deg,#1a1a2e,#252542);min-height:40px';
+        img.removeAttribute('src');
+        resolve();
+      };
+      ti.src = src + (src.includes('?') ? '&' : '?') + '_t=' + Date.now();
+    }));
+  });
+  return Promise.all(promises);
+}
+
+function getFilename(ext) {
+  const raw = (document.getElementById('fName')?.value || 'Partner').trim()
+    .replace(/[^a-zA-Z0-9\s]/g,'').replace(/\s+/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'') || 'Partner';
+  const lbl = { birthday:'Birthday', marriage:'Anniversary', showroom:'ShowroomAnniv',
+    diwali:'Diwali', newyear:'NewYear', holi:'Holi', workanniversary:'WorkAnniv', thankyou:'ThankYou' };
+  return 'AIS-' + (lbl[State.occasion] || 'Greeting') + '-' + raw + '.' + ext;
+}
+
+async function buildClone() {
+  const card = document.getElementById('greetingCard');
+  if (!card) return null;
+  const W = 490, H = 686;
+  const wrap = document.createElement('div');
+  Object.assign(wrap.style, {
+    position:'fixed', top:'-9999px', left:'-9999px',
+    width:W+'px', height:H+'px', overflow:'hidden', zIndex:'99999', background:'#fdfbf6'
+  });
+  const clone = card.cloneNode(true);
+  clone.id = 'cardExportClone';
+  Object.assign(clone.style, {
+    width:W+'px', height:H+'px', minWidth:W+'px', maxWidth:W+'px',
+    minHeight:H+'px', maxHeight:H+'px',
+    animation:'none', transition:'none', transform:'none',
+    borderRadius:'0', boxShadow:'none', overflow:'hidden',
+    display:'flex', flexDirection:'column', position:'relative', flex:'none'
+  });
+  const ci  = clone.querySelector('.ci-zone');
+  if (ci)  Object.assign(ci.style,  { height:'265px', maxHeight:'265px', minHeight:'265px', flexShrink:'0', overflow:'hidden' });
+  const cb  = clone.querySelector('.cb');
+  if (cb)  Object.assign(cb.style,  { flex:'1 1 auto', height:'auto', minHeight:'0', overflow:'hidden' });
+  const msg = clone.querySelector('.cb-msg');
+  if (msg) Object.assign(msg.style, { webkitMaskImage:'none', maskImage:'none', overflow:'visible', flex:'none' });
+  clone.querySelectorAll('*').forEach(el => { el.style.animation='none'; el.style.transition='none'; });
+  wrap.appendChild(clone);
+  document.body.appendChild(wrap);
+  await preloadRemoteImages(clone);     // convert Unsplash images
+  await new Promise(r => setTimeout(r, 500));
+  return { wrap, clone, W, H };
+}
+
+const Exporter = {
+  async pdf() {
+    if (!State.ready) { toast('Please generate a card first.', 'error'); return; }
+    showLoader('Building PDF\u2026');
+    let wrap = null;
+    try {
+      const prep = await buildClone();
+      if (!prep) throw new Error('No card');
+      wrap = prep.wrap;
+      const { clone, W, H } = prep;
+      const canvas = await html2canvas(clone, {
+        scale:3, useCORS:true, allowTaint:false,
+        backgroundColor:'#fdfbf6', logging:false, width:W, height:H
+      });
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation:'portrait', unit:'in', format:[5,7] });
+      pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, 5, 7);
+      pdf.save(getFilename('pdf'));
+      toast('PDF saved: ' + getFilename('pdf'), 'success');
+    } catch(e) {
+      console.error('PDF error:', e);
+      toast('PDF export failed — try Image instead.', 'error');
+    } finally {
+      if (wrap && wrap.parentNode) wrap.parentNode.removeChild(wrap);
+      hideLoader();
+    }
+  },
+
+  async image() {
+    if (!State.ready) { toast('Please generate a card first.', 'error'); return; }
+    showLoader('Rendering image\u2026');
+    let wrap = null;
+    try {
+      const prep = await buildClone();
+      if (!prep) throw new Error('No card');
+      wrap = prep.wrap;
+      const { clone, W, H } = prep;
+      const canvas = await html2canvas(clone, {
+        scale:3, useCORS:true, allowTaint:false,
+        backgroundColor:'#fdfbf6', logging:false, width:W, height:H
+      });
+      canvas.toBlob(blob => {
+        if (!blob) { toast('Failed to create image.', 'error'); return; }
+        const url = URL.createObjectURL(blob);
+        const a   = document.createElement('a');
+        a.download = getFilename('png');
+        a.href     = url;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1000);
+        toast('Image saved: ' + getFilename('png') + ' (' + canvas.width + '\xd7' + canvas.height + 'px)', 'success');
+      }, 'image/png', 1.0);
+    } catch(e) {
+      console.error('Image error:', e);
+      toast('Image export failed: ' + e.message, 'error');
+    } finally {
+      if (wrap && wrap.parentNode) wrap.parentNode.removeChild(wrap);
+      hideLoader();
+    }
+  }
+};
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   BOOT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+document.addEventListener('DOMContentLoaded', async () => {
+  await preloadLocalAssets();   // try fetch for logo.png + signature.png (works on http://)
+  bindAssetUploads();            // wire file-picker inputs (works on file://)
+  UI.init();
+});
+</script>
+
+</body>
+</html>
