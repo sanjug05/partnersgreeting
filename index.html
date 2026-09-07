@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
 <title>AIS Windows | Premium Greeting Generator</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1a1a2e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Partner Greeting">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,700&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -97,7 +104,7 @@ body{font-family:'Montserrat',sans-serif;background:#07070f;min-height:100vh;col
 .preview-topbar-l{font-family:'Cormorant Garamond',serif;font-size:14px;color:rgba(255,255,255,.85);display:flex;align-items:center;gap:9px}
 .preview-topbar-l i{color:var(--gold);font-size:12px}
 .preview-topbar-r{font-size:8.5px;color:rgba(255,255,255,.25)}
-.card-stage{display:flex;justify-content:center;align-items:flex-start;padding:40px 36px;background:rgba(255,255,255,.018);border-radius:var(--r-xl);border:1px solid rgba(255,255,255,.05);min-height:500px;position:relative}
+.card-stage{display:flex;justify-content:center;align-items:flex-start;padding:40px 36px;background:rgba(255,255,255,.018);border-radius:var(--r-xl);border:1px solid rgba(255,255,255,.05);min-height:500px;position:relative;overflow:hidden}
 .stage-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:rgba(255,255,255,.18);text-align:center;padding:60px 40px;width:100%}
 .empty-ring{width:68px;height:68px;border-radius:50%;border:1px solid rgba(201,160,61,.18);display:flex;align-items:center;justify-content:center;margin-bottom:6px}
 .empty-ring i{font-size:26px;color:rgba(201,160,61,.22)}
@@ -296,6 +303,12 @@ body{font-family:'Montserrat',sans-serif;background:#07070f;min-height:100vh;col
 /* NEW: full-width tool footer line */
 .page-foot{grid-column:1 / -1;text-align:center;padding:20px 12px 6px;font-size:9.5px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase;color:rgba(201,160,61,.55)}
 .page-foot .heart{color:#e0245e;font-size:11px;letter-spacing:0}
+
+/* PWA install control - small and unobtrusive, hidden until actually available */
+.install-app-btn{display:none;align-items:center;justify-content:center;gap:5px;margin-top:10px;padding:6px 14px;border-radius:var(--r-pill);border:1.5px solid rgba(201,160,61,.45);background:rgba(201,160,61,.06);color:var(--gold-deep);font-family:'Montserrat',sans-serif;font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all var(--t);width:100%}
+.install-app-btn:hover{background:rgba(201,160,61,.14);border-color:var(--gold)}
+.install-app-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.install-hint{display:none;margin-top:8px;font-size:8.5px;color:var(--g400);line-height:1.5;font-weight:500;text-transform:none;letter-spacing:.2px}
 </style>
 </head>
 <body>
@@ -307,6 +320,61 @@ body{font-family:'Montserrat',sans-serif;background:#07070f;min-height:100vh;col
       <h1 class="ctrl-title">Premium <em>Greeting</em><br>Generator</h1>
     </div>
     <div class="ctrl-divider"><div class="ctrl-divider-line"></div><div class="ctrl-divider-gem"></div><div class="ctrl-divider-line"></div></div>
+    <div class="form-block" id="recentPartnersBlock" style="display:none">
+      <label class="form-lbl" for="fRecentPartner"><i class="fas fa-clock-rotate-left"></i> Recent Partners</label>
+      <div class="select-wrap">
+        <select class="form-ctrl" id="fRecentPartner">
+          <option value="">+ New Partner</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-block">
+      <label class="form-lbl" for="fName"><i class="fas fa-user-tie"></i> Recipient Name</label>
+      <div style="display:grid;grid-template-columns:78px 1fr;gap:7px">
+        <div class="select-wrap">
+          <select class="form-ctrl" id="fSalutation">
+            <option value="">&#8212;</option>
+            <option value="Mr.">Mr.</option>
+            <option value="Ms.">Ms.</option>
+            <option value="Dr.">Dr.</option>
+            <option value="M/s.">M/s.</option>
+          </select>
+        </div>
+        <input type="text" class="form-ctrl" id="fName" placeholder="e.g. Arpit Sharma">
+      </div>
+      <div class="field-error" id="errName">Please enter the recipient&#39;s name.</div>
+    </div>
+    <div class="form-block">
+      <label class="form-lbl" for="fFirm"><i class="fas fa-building"></i> Firm / Company <span class="lbl-opt">(optional)</span></label>
+      <input type="text" class="form-ctrl" id="fFirm" placeholder="e.g. M/s Sharma Glass &amp; Ply">
+    </div>
+    <div class="form-block">
+      <label class="form-lbl" for="fPartnerType"><i class="fas fa-handshake"></i> Partner Type <span class="lbl-opt">(optional)</span></label>
+      <div class="select-wrap">
+        <select class="form-ctrl" id="fPartnerType">
+          <option value="">&#8212;</option>
+          <option value="dealer">Dealer</option>
+          <option value="distributor">Distributor</option>
+          <option value="showroom_partner">Showroom Partner</option>
+          <option value="business_owner">Business Owner</option>
+          <option value="channel_partner">Channel Partner</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-block">
+      <label class="form-lbl" for="fShowroom"><i class="fas fa-store"></i> Showroom Name <span class="lbl-opt">(optional)</span></label>
+      <input type="text" class="form-ctrl" id="fShowroom" placeholder="e.g. Pune Flagship">
+      <div class="field-error" id="errShowroom">Please enter the showroom name.</div>
+    </div>
+    <div class="form-block">
+      <label class="form-lbl" for="fCity"><i class="fas fa-location-dot"></i> City <span class="lbl-opt">(optional)</span></label>
+      <input type="text" class="form-ctrl" id="fCity" placeholder="e.g. Pune">
+    </div>
+    <div class="form-block">
+      <label class="form-lbl" for="fNotes"><i class="fas fa-note-sticky"></i> Notes <span class="lbl-opt">(optional, internal only)</span></label>
+      <textarea class="form-textarea" id="fNotes" style="min-height:44px;font-style:normal;font-family:'Montserrat',sans-serif;font-size:11px" placeholder="Private reference note - never shown on the card"></textarea>
+    </div>
     <div class="form-block">
       <label class="form-lbl" for="fOccasion"><i class="fas fa-gift"></i> Occasion</label>
       <div class="select-wrap">
@@ -317,7 +385,7 @@ body{font-family:'Montserrat',sans-serif;background:#07070f;min-height:100vh;col
           <option value="diwali">&#129677; Diwali / Deepawali</option>
           <option value="newyear">&#127878; New Year Wishes</option>
           <option value="holi">&#127912; Holi Greetings</option>
-          <option value="workanniversary">&#127942; Work Anniversary</option>
+          <option value="workanniversary">&#127942; Partner Association Anniversary</option>
           <option value="thankyou">&#128591; Thank You</option>
         </select>
       </div>
@@ -344,15 +412,6 @@ body{font-family:'Montserrat',sans-serif;background:#07070f;min-height:100vh;col
       </div>
     </div>
     <div class="form-block">
-      <label class="form-lbl" for="fName"><i class="fas fa-user-tie"></i> Recipient Name</label>
-      <input type="text" class="form-ctrl" id="fName" placeholder="e.g. Mr. Arpit Sharma" value="Mr. Arpit Sharma">
-      <div class="field-error" id="errName">Please enter the recipient&#39;s name.</div>
-    </div>
-    <div class="form-block">
-      <label class="form-lbl" for="fFirm"><i class="fas fa-building"></i> Firm / Company <span class="lbl-opt">(optional)</span></label>
-      <input type="text" class="form-ctrl" id="fFirm" placeholder="e.g. M/s Sharma Glass &amp; Ply">
-    </div>
-    <div class="form-block">
       <label class="form-lbl"><i class="fas fa-image"></i> Logo &amp; Signature</label>
       <div class="asset-upload-row">
         <div class="asset-upload-box" id="logoUploadBox">
@@ -371,21 +430,28 @@ body{font-family:'Montserrat',sans-serif;background:#07070f;min-height:100vh;col
         </div>
       </div>
     </div>
+    <div class="cond-block" id="condBirthday">
+      <div class="form-block">
+        <label class="form-lbl" for="fBirthday"><i class="fas fa-cake-candles"></i> Birthday <span class="lbl-opt">(month &amp; day only, optional)</span></label>
+        <input type="date" class="form-ctrl" id="fBirthday">
+      </div>
+    </div>
+    <div class="cond-block" id="condMarriage">
+      <div class="form-block">
+        <label class="form-lbl" for="fWeddingAnniv"><i class="fas fa-calendar-day"></i> Wedding Anniversary <span class="lbl-opt">(month &amp; day only, optional)</span></label>
+        <input type="date" class="form-ctrl" id="fWeddingAnniv">
+      </div>
+    </div>
     <div class="cond-block" id="condShowroom">
       <div class="form-block">
-        <label class="form-lbl" for="fShowroom"><i class="fas fa-store"></i> Showroom Name</label>
-        <input type="text" class="form-ctrl" id="fShowroom" placeholder="e.g. Pune Flagship" value="Pune Flagship">
-        <div class="field-error" id="errShowroom">Please enter the showroom name.</div>
-      </div>
-      <div class="form-block">
-        <label class="form-lbl" for="fYear"><i class="fas fa-hashtag"></i> Anniversary Year No.</label>
-        <input type="number" class="form-ctrl" id="fYear" min="1" max="99" value="5">
+        <label class="form-lbl" for="fShowroomOpened"><i class="fas fa-calendar-check"></i> Showroom Opened On</label>
+        <input type="date" class="form-ctrl" id="fShowroomOpened">
       </div>
     </div>
     <div class="cond-block" id="condWork">
       <div class="form-block">
-        <label class="form-lbl" for="fWorkYear"><i class="fas fa-calendar-check"></i> Years of Service</label>
-        <input type="number" class="form-ctrl" id="fWorkYear" min="1" max="50" value="5">
+        <label class="form-lbl" for="fPartnerSince"><i class="fas fa-calendar-check"></i> Partner Since</label>
+        <input type="date" class="form-ctrl" id="fPartnerSince">
       </div>
     </div>
     <div class="form-block">
@@ -409,10 +475,11 @@ body{font-family:'Montserrat',sans-serif;background:#07070f;min-height:100vh;col
       <textarea class="form-textarea" id="fMsg" placeholder="Leave blank to use template, or write your own&#8230;"></textarea>
     </div>
     <div class="form-block">
-      <label class="form-lbl"><i class="fas fa-signature"></i> Signed By</label>
-      <div class="sig-fixed">
-        <span class="sig-fixed-name">Sanju G</span>
-        <span class="sig-fixed-role">Head &#8211; Channel Management</span>
+      <label class="form-lbl"><i class="fas fa-signature"></i> Signed By <span class="lbl-opt">(saved automatically)</span></label>
+      <div class="sig-fixed" style="gap:6px">
+        <input type="text" class="form-ctrl" id="fSigName" placeholder="Signatory name" style="margin-bottom:2px">
+        <input type="text" class="form-ctrl" id="fSigTitle" placeholder="Title / designation" style="margin-bottom:2px">
+        <input type="text" class="form-ctrl" id="fSigDept" placeholder="Department (optional)">
       </div>
     </div>
     <div class="action-stack">
@@ -427,7 +494,11 @@ body{font-family:'Montserrat',sans-serif;background:#07070f;min-height:100vh;col
       </div>
       <button class="btn btn-rst" id="btnReset"><i class="fas fa-undo"></i> Reset Greeting</button>
     </div>
-    <div class="ctrl-foot"><i class="fas fa-shield-alt" style="margin-right:4px"></i>Premium Edition &nbsp;&middot;&nbsp; Est. 1987</div>
+    <div class="ctrl-foot">
+      <i class="fas fa-shield-alt" style="margin-right:4px"></i>Premium Edition &nbsp;&middot;&nbsp; Est. 1987
+      <button type="button" class="install-app-btn" id="btnInstallApp" aria-label="Install Partner Greeting as an app on this device"><i class="fas fa-download" aria-hidden="true"></i> Install App</button>
+      <div class="install-hint" id="installHint" role="note"></div>
+    </div>
   </aside>
   <main class="preview-area">
     <div class="preview-topbar">
@@ -523,9 +594,9 @@ const TEMPLATES = {
     { id:'h3', name:'Spring',     img:'https://images.unsplash.com/photo-1617184003170-1f266c325ff3?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D?w=900&auto=format&fit=crop&q=80',badgeL1:'HOLI',   badgeL2:'GREETINGS',    occTag:'Holi',       occasionLbl:'Spring Festival',         icon:'\uD83C\uDF3A' }
   ],
   workanniversary: [
-    { id:'w1', name:'Milestone',  img:'https://images.unsplash.com/photo-1644229949667-60a778a206ab?q=80&w=1172&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D?w=900&auto=format&fit=crop&q=80',badgeL1:'WORK',   badgeL2:'ANNIVERSARY',  occTag:'Milestone',  occasionLbl:'Work Anniversary',        icon:'\uD83C\uDFC6' },
-    { id:'w2', name:'Excellence', img:'https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=900&auto=format&fit=crop&q=80',badgeL1:'YEARS OF',badgeL2:'EXCELLENCE',  occTag:'Excellence', occasionLbl:'A Career of Excellence',  icon:'\u2B50' },
-    { id:'w3', name:'Journey',    img:'https://images.unsplash.com/photo-1669477377105-0736689c9935?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D?w=900&auto=format&fit=crop&q=80',badgeL1:'PROUD',  badgeL2:'TEAM',         occTag:'Journey',    occasionLbl:'Work Anniversary Wishes', icon:'\uD83C\uDF1F' },
+    { id:'w1', name:'Milestone',  img:'https://images.unsplash.com/photo-1644229949667-60a778a206ab?q=80&w=1172&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D?w=900&auto=format&fit=crop&q=80',badgeL1:'PARTNER',badgeL2:'ANNIVERSARY',  occTag:'Milestone',  occasionLbl:'Partner Anniversary',        icon:'\uD83C\uDFC6' },
+    { id:'w2', name:'Excellence', img:'https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=900&auto=format&fit=crop&q=80',badgeL1:'YEARS OF',badgeL2:'EXCELLENCE',  occTag:'Excellence', occasionLbl:'A Partnership of Excellence',  icon:'\u2B50' },
+    { id:'w3', name:'Journey',    img:'https://images.unsplash.com/photo-1669477377105-0736689c9935?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D?w=900&auto=format&fit=crop&q=80',badgeL1:'VALUED', badgeL2:'PARTNER',         occTag:'Journey',    occasionLbl:'Partner Anniversary Wishes', icon:'\uD83C\uDF1F' },
     { id:'w4', name:'Legacy',     img:'https://plus.unsplash.com/premium_photo-1667514634205-fda5453a91ff?q=80&w=1172&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D?w=900&auto=format&fit=crop&q=80',badgeL1:'BUILDING',badgeL2:'LEGACIES',     occTag:'Legacy',     occasionLbl:'A Legacy in the Making',  icon:'\uD83C\uDFAF' }
   ],
   thankyou: [
@@ -623,6 +694,240 @@ const MSG = (() => {
   };
 })();
 
+/* PARTNER PROFILE STORE - versioned localStorage persistence (schema v1) */
+const PROFILE_KEY = 'ais_partner_greeting_v1';
+const SCHEMA_VERSION = 1;
+
+function genPartnerId() {
+  return 'p_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+
+function defaultProfileRoot() {
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    signatory: { name: 'Sanju G', title: 'Head – Channel Management', department: 'Activation & Enablement', updatedAt: new Date().toISOString() },
+    partners: { byId: {}, recentIds: [] }
+  };
+}
+
+const ProfileStore = (() => {
+  let root = null;
+
+  function load() {
+    if (root) return root;
+    try {
+      const raw = localStorage.getItem(PROFILE_KEY);
+      root = raw ? JSON.parse(raw) : defaultProfileRoot();
+    } catch (e) { root = defaultProfileRoot(); }
+    if (!root || typeof root !== 'object') root = defaultProfileRoot();
+    if (!root.signatory) root.signatory = defaultProfileRoot().signatory;
+    if (!root.partners) root.partners = { byId: {}, recentIds: [] };
+    if (!root.partners.byId) root.partners.byId = {};
+    if (!Array.isArray(root.partners.recentIds)) root.partners.recentIds = [];
+    root.schemaVersion = SCHEMA_VERSION; // migration point for future schema bumps
+    return root;
+  }
+
+  function save() {
+    try { localStorage.setItem(PROFILE_KEY, JSON.stringify(root)); }
+    catch (e) { console.warn('ProfileStore: could not persist to localStorage', e); }
+  }
+
+  return {
+    getSignatory() { return load().signatory; },
+    setSignatory(patch) {
+      const r = load();
+      r.signatory = Object.assign({}, r.signatory, patch, { updatedAt: new Date().toISOString() });
+      save();
+      return r.signatory;
+    },
+    getPartner(id) { return id ? load().partners.byId[id] || null : null; },
+    getRecent(n) {
+      const r = load();
+      return r.partners.recentIds.slice(0, n || 20).map(id => r.partners.byId[id]).filter(Boolean);
+    },
+    upsertPartner(draft) {
+      const r = load();
+      const now = new Date().toISOString();
+      let id = draft.id;
+      let existing = id ? r.partners.byId[id] : null;
+      if (!existing) {
+        id = genPartnerId();
+        existing = { id, schemaVersion: SCHEMA_VERSION, greetingHistory: [], createdAt: now };
+      }
+      const merged = Object.assign({}, existing, draft, { id, schemaVersion: SCHEMA_VERSION, updatedAt: now });
+      merged.greetingHistory = existing.greetingHistory || [];
+      r.partners.byId[id] = merged;
+      r.partners.recentIds = [id].concat(r.partners.recentIds.filter(x => x !== id)).slice(0, 20);
+      save();
+      return id;
+    },
+    appendGreetingHistory(id, entry) {
+      const r = load();
+      const p = id ? r.partners.byId[id] : null;
+      if (!p) return;
+      p.greetingHistory = (p.greetingHistory || []).concat([entry]).slice(-10);
+      p.updatedAt = new Date().toISOString();
+      save();
+    }
+  };
+})();
+
+/* DATE HELPERS - facts (dates) are stored; presentation (ordinals) is always derived at render time */
+function mmddFromDateInput(val) {
+  if (!val) return '';
+  const m = /^\d{4}-(\d{2}-\d{2})$/.exec(val);
+  return m ? m[1] : '';
+}
+
+function yearsSince(isoDate) {
+  if (!isoDate) return null;
+  const d = new Date(isoDate + 'T00:00:00');
+  if (isNaN(d.getTime())) return null;
+  const now = new Date();
+  let years = now.getFullYear() - d.getFullYear();
+  const hadAnniversaryThisYear = (now.getMonth() > d.getMonth()) || (now.getMonth() === d.getMonth() && now.getDate() >= d.getDate());
+  if (!hadAnniversaryThisYear) years -= 1;
+  return years;
+}
+
+function ordinalAnniversary(isoDate) {
+  const y = yearsSince(isoDate);
+  return getOrdinal(y == null || y < 1 ? 1 : y);
+}
+
+/* PARTNER PROFILE UI HELPERS */
+function collectPartnerDraft() {
+  const salutation = (document.getElementById('fSalutation').value || '').trim();
+  const fullName   = (document.getElementById('fName').value || '').trim();
+  const firm       = (document.getElementById('fFirm').value || '').trim();
+  const partnerType = document.getElementById('fPartnerType').value || null;
+  const showroom   = (document.getElementById('fShowroom').value || '').trim();
+  const city       = (document.getElementById('fCity').value || '').trim();
+  const notes      = (document.getElementById('fNotes').value || '').trim();
+  const firstName  = fullName.split(/\s+/)[0] || '';
+  const existing   = State.activePartnerId ? ProfileStore.getPartner(State.activePartnerId) : null;
+  return {
+    id: State.activePartnerId || undefined,
+    salutation, fullName, firstName, firm, partnerType, showroom, city, notes,
+    relationshipTier: existing ? (existing.relationshipTier != null ? existing.relationshipTier : null) : null,
+    keyDates: {
+      birthday: mmddFromDateInput(document.getElementById('fBirthday').value),
+      weddingAnniversary: mmddFromDateInput(document.getElementById('fWeddingAnniv').value),
+      showroomOpenedOn: document.getElementById('fShowroomOpened').value || '',
+      partnerSince: document.getElementById('fPartnerSince').value || ''
+    }
+  };
+}
+
+/* Persist the current form as a saved Partner Profile - called only on a successful
+   generate/export/share, never on keystroke (see UI.generate() and Exporter.*). */
+function persistPartner() {
+  const draft = collectPartnerDraft();
+  if (!draft.fullName) return null;
+  const id = ProfileStore.upsertPartner(draft);
+  State.activePartnerId = id;
+  refreshRecentPartnersUI();
+  const sel = document.getElementById('fRecentPartner');
+  if (sel) sel.value = id;
+  return id;
+}
+
+function logGreetingHistory() {
+  if (!State.activePartnerId) return;
+  const list = TEMPLATES[State.occasion] || [];
+  const tmpl = list[Math.min(State.tmplIdx, Math.max(0, list.length - 1))] || list[0];
+  const plainMsg = (document.getElementById('fMsg').value || '').trim() || State.autoMsg || '';
+  ProfileStore.appendGreetingHistory(State.activePartnerId, {
+    date: new Date().toISOString(),
+    occasion: State.occasion,
+    tone: State.tone,
+    templateId: tmpl ? tmpl.id : null,
+    layout: State.layout,
+    theme: State.theme,
+    messagePreview: plainMsg.slice(0, 80)
+  });
+}
+
+function clearRecipientFields() {
+  State.activePartnerId = null;
+  document.getElementById('fSalutation').value = '';
+  document.getElementById('fName').value = '';
+  document.getElementById('fFirm').value = '';
+  document.getElementById('fPartnerType').value = '';
+  document.getElementById('fShowroom').value = '';
+  document.getElementById('fCity').value = '';
+  document.getElementById('fNotes').value = '';
+  document.getElementById('fBirthday').value = '';
+  document.getElementById('fWeddingAnniv').value = '';
+  document.getElementById('fShowroomOpened').value = '';
+  document.getElementById('fPartnerSince').value = '';
+  document.querySelectorAll('.field-error.show').forEach(e => e.classList.remove('show'));
+  document.querySelectorAll('.form-ctrl.is-error').forEach(e => e.classList.remove('is-error'));
+}
+
+function loadPartnerIntoForm(id) {
+  const p = ProfileStore.getPartner(id);
+  if (!p) return;
+  State.activePartnerId = id;
+  document.getElementById('fSalutation').value = p.salutation || '';
+  document.getElementById('fName').value = p.fullName || '';
+  document.getElementById('fFirm').value = p.firm || '';
+  document.getElementById('fPartnerType').value = p.partnerType || '';
+  document.getElementById('fShowroom').value = p.showroom || '';
+  document.getElementById('fCity').value = p.city || '';
+  document.getElementById('fNotes').value = p.notes || '';
+  const kd = p.keyDates || {};
+  document.getElementById('fBirthday').value = kd.birthday ? ('2000-' + kd.birthday) : '';
+  document.getElementById('fWeddingAnniv').value = kd.weddingAnniversary ? ('2000-' + kd.weddingAnniversary) : '';
+  document.getElementById('fShowroomOpened').value = kd.showroomOpenedOn || '';
+  document.getElementById('fPartnerSince').value = kd.partnerSince || '';
+  document.querySelectorAll('.field-error.show').forEach(e => e.classList.remove('show'));
+  document.querySelectorAll('.form-ctrl.is-error').forEach(e => e.classList.remove('is-error'));
+}
+
+function refreshRecentPartnersUI() {
+  const wrap = document.getElementById('recentPartnersBlock');
+  const sel = document.getElementById('fRecentPartner');
+  if (!wrap || !sel) return;
+  const recents = ProfileStore.getRecent(20);
+  wrap.style.display = recents.length ? '' : 'none';
+  const currentVal = sel.value;
+  sel.innerHTML = '<option value="">+ New Partner</option>' + recents.map(p => {
+    const label = ((p.salutation ? p.salutation + ' ' : '') + (p.fullName || 'Unnamed')) + (p.firm ? ' — ' + p.firm : '');
+    return '<option value="' + p.id + '">' + esc(label) + '</option>';
+  }).join('');
+  if (recents.some(p => p.id === currentVal)) sel.value = currentVal;
+}
+
+function loadSignatoryIntoForm() {
+  const sig = ProfileStore.getSignatory();
+  document.getElementById('fSigName').value  = sig.name || '';
+  document.getElementById('fSigTitle').value = sig.title || '';
+  document.getElementById('fSigDept').value  = sig.department || '';
+}
+
+/* Required-field validation - runs only at Generate/Export time, never on keystroke,
+   so the live preview stays as fluid as before. */
+function validateForm() {
+  let ok = true;
+  const nameEl = document.getElementById('fName');
+  const errName = document.getElementById('errName');
+  if (!(nameEl.value || '').trim()) {
+    nameEl.classList.add('is-error'); errName.classList.add('show'); ok = false;
+  } else {
+    nameEl.classList.remove('is-error'); errName.classList.remove('show');
+  }
+  const srEl = document.getElementById('fShowroom');
+  const errSr = document.getElementById('errShowroom');
+  if (State.occasion === 'showroom' && !(srEl.value || '').trim()) {
+    srEl.classList.add('is-error'); errSr.classList.add('show'); ok = false;
+  } else {
+    srEl.classList.remove('is-error'); errSr.classList.remove('show');
+  }
+  return ok;
+}
+
 /* FILE UPLOAD HANDLERS - user selects logo.png / signature.png; FileReader -> base64 */
 function bindAssetUploads() {
   function handleUpload(inputId, boxId, statusId, previewId, onLoad) {
@@ -653,7 +958,7 @@ function bindAssetUploads() {
 }
 
 /* STATE */
-const State = { occasion:'birthday', tmplIdx:0, layout:'classic', theme:'cream', tone:'professional', ready:false, autoMsg:'', _structKey:null };
+const State = { occasion:'birthday', tmplIdx:0, layout:'classic', theme:'cream', tone:'professional', ready:false, autoMsg:'', _structKey:null, activePartnerId:null };
 
 /* UTILITIES */
 function getOrdinal(val) {
@@ -684,9 +989,10 @@ function scaleCard() {
   const card = document.getElementById('greetingCard');
   if (!card) return;
   const stage = document.getElementById('cardStage');
-  const avail = stage.clientWidth - 80;
+  const pad = window.innerWidth <= 560 ? 24 : 80;
+  const avail = stage.clientWidth - pad;
   if (avail < 490) {
-    const sc = Math.max(0.65, avail / 490);
+    const sc = Math.max(0.5, Math.min(1, avail / 490));
     card.style.transform = 'scale(' + sc + ')';
     card.style.transformOrigin = 'top center';
     card.style.marginBottom = '-' + (686 * (1 - sc)) + 'px';
@@ -710,13 +1016,16 @@ function regenAuto() { State.autoMsg = MSG.generate(State.occasion, State.tone);
 
 /* Gather every input into one render-ready payload (used live + on export) */
 function collectInputs() {
-  const rawName = (document.getElementById('fName').value || '').trim();
-  const name    = esc(rawName || 'Valued Partner');
+  const salutation  = (document.getElementById('fSalutation').value || '').trim();
+  const rawFullName = (document.getElementById('fName').value || '').trim();
+  const displayName = [salutation, rawFullName].filter(Boolean).join(' ') || 'Valued Partner';
+  const name        = esc(displayName);
   const firmRaw = (document.getElementById('fFirm') ? document.getElementById('fFirm').value : '').trim();
   const firm    = firmRaw ? esc(firmRaw) : '';
   const sr      = ((document.getElementById('fShowroom') || {}).value || '').trim() || 'your esteemed showroom';
-  const ord     = getOrdinal(((document.getElementById('fYear') || {}).value) || '5');
-  const wOrd    = getOrdinal(((document.getElementById('fWorkYear') || {}).value) || '5');
+  // Ordinals are always derived from stored facts (dates), never stored as presentation strings.
+  const ord     = ordinalAnniversary((document.getElementById('fShowroomOpened') || {}).value);
+  const wOrd    = ordinalAnniversary((document.getElementById('fPartnerSince') || {}).value);
 
   const list = TEMPLATES[State.occasion] || [];
   const tmpl = list[Math.min(State.tmplIdx, Math.max(0, list.length - 1))] || list[0];
@@ -728,12 +1037,13 @@ function collectInputs() {
   let raw = custom || State.autoMsg || MSG.generate(State.occasion, State.tone);
   if (!custom) {
     if (State.occasion === 'showroom')        raw = 'Congratulations on the ' + ord + ' Anniversary of ' + sr + '! ' + raw;
-    else if (State.occasion === 'workanniversary') raw = 'On the occasion of your ' + wOrd + ' Work Anniversary, ' + raw.charAt(0).toLowerCase() + raw.slice(1);
+    else if (State.occasion === 'workanniversary') raw = 'On the occasion of your ' + wOrd + ' Partner Anniversary, ' + raw.charAt(0).toLowerCase() + raw.slice(1);
   }
   const msgText = esc(raw).replace(/\n/g, '<br>');
 
-  const sigName     = 'Sanju G';
-  const sigRoleHTML = 'HEAD &#x2013; CHANNEL MANAGEMENT<br>ACTIVATION &amp; ENABLEMENT';
+  const sig = ProfileStore.getSignatory();
+  const sigName     = esc(sig.name || 'Sanju G');
+  const sigRoleHTML = esc(sig.title || 'Head – Channel Management') + (sig.department ? '<br>' + esc(sig.department) : '');
 
   return { tmpl, name, firm, titleHTML, msgText, layout: State.layout, theme: State.theme, sigName, sigRoleHTML };
 }
@@ -774,6 +1084,8 @@ function makeFooter() {
 /* UI CONTROLLER */
 const UI = {
   init() {
+    loadSignatoryIntoForm();
+    refreshRecentPartnersUI();
     this._bindEvents();
     this._renderTemplates('birthday');
     this._toggleCond('birthday');
@@ -813,14 +1125,37 @@ const UI = {
     document.getElementById('btnReset').addEventListener('click', () => self.reset());
     document.getElementById('btnAI').addEventListener('click',    () => self.smartMsg());
 
+    document.getElementById('fRecentPartner').addEventListener('change', e => {
+      if (e.target.value) loadPartnerIntoForm(e.target.value);
+      else clearRecipientFields();
+      self.live();
+    });
+    document.getElementById('fSalutation').addEventListener('change', () => self.live());
+    document.getElementById('fShowroomOpened').addEventListener('change', () => self.live());
+    document.getElementById('fPartnerSince').addEventListener('change', () => self.live());
+
     const deb = (fn, ms) => { let t; return () => { clearTimeout(t); t = setTimeout(fn, ms || 160); }; };
     const liveDeb = deb(() => self.live(), 160);
-    ['fName','fFirm','fShowroom','fYear','fWorkYear','fHeadline','fMsg'].forEach(id => {
+    ['fName','fFirm','fShowroom','fHeadline','fMsg'].forEach(id => {
       const el = document.getElementById(id); if (el) el.addEventListener('input', liveDeb);
+    });
+
+    const sigDeb = deb(() => {
+      ProfileStore.setSignatory({
+        name: document.getElementById('fSigName').value.trim(),
+        title: document.getElementById('fSigTitle').value.trim(),
+        department: document.getElementById('fSigDept').value.trim()
+      });
+      self.live();
+    }, 250);
+    ['fSigName','fSigTitle','fSigDept'].forEach(id => {
+      const el = document.getElementById(id); if (el) el.addEventListener('input', sigDeb);
     });
   },
 
   _toggleCond(occ) {
+    document.getElementById('condBirthday').classList.toggle('show', occ === 'birthday');
+    document.getElementById('condMarriage').classList.toggle('show', occ === 'marriage');
     document.getElementById('condShowroom').classList.toggle('show', occ === 'showroom');
     document.getElementById('condWork').classList.toggle('show', occ === 'workanniversary');
   },
@@ -884,7 +1219,12 @@ const UI = {
     if (!custom) regenAuto();
     State._structKey = null;
     this.live();
-    toast(custom ? 'Card refreshed.' : 'Fresh wording applied.', 'success');
+    if (validateForm()) {
+      persistPartner();
+      toast(custom ? 'Card refreshed.' : 'Fresh wording applied.', 'success');
+    } else {
+      toast('Card updated - add the recipient’s name to save this partner.', 'error');
+    }
   },
 
   smartMsg() {
@@ -902,14 +1242,12 @@ const UI = {
 
   reset() {
     document.getElementById('fOccasion').value = 'birthday';
-    document.getElementById('fName').value     = 'Mr. Arpit Sharma';
-    const ff = document.getElementById('fFirm'); if (ff) ff.value = '';
-    document.getElementById('fShowroom').value = 'Pune Flagship';
-    document.getElementById('fYear').value     = '5';
-    document.getElementById('fWorkYear').value = '5';
+    const rp = document.getElementById('fRecentPartner'); if (rp) rp.value = '';
+    clearRecipientFields();
     const fh = document.getElementById('fHeadline'); if (fh) fh.value = '';
     document.getElementById('fMsg').value      = '';
     State.occasion='birthday'; State.tmplIdx=0; State.layout='classic'; State.theme='cream'; State.tone='professional';
+    State.activePartnerId = null;
     document.querySelectorAll('.layout-opt').forEach(x=>x.classList.remove('is-selected'));
     document.querySelector('[data-layout="classic"]').classList.add('is-selected');
     document.querySelectorAll('.theme-swatch').forEach(x=>x.classList.remove('is-selected'));
@@ -919,12 +1257,10 @@ const UI = {
     this._toggleCond('birthday');
     delete document.getElementById('tmplGrid').dataset.occ;
     this._renderTemplates('birthday');
-    document.querySelectorAll('.field-error.show').forEach(e => e.classList.remove('show'));
-    document.querySelectorAll('.form-ctrl.is-error').forEach(e => e.classList.remove('is-error'));
     regenAuto();
     State._structKey = null;
     this.live();
-    toast('Greeting reset to defaults.', 'info');
+    toast('Greeting reset to defaults. Saved partners are untouched.', 'info');
   }
 };
 
@@ -1079,6 +1415,60 @@ async function coverCropImages(root) {
   })));
 }
 
+/* FILTER-BAKE fix: the theme-aware white logo/signature (.card-logo / .cb-sig-img on dark
+   themes/layouts) is produced purely via CSS `filter:brightness(0) invert(1)`. html2canvas
+   does not reliably reproduce CSS filter (a long-standing limitation of its synthetic
+   renderer), so exports were silently drawing the original colored asset instead of the
+   correctly-inverted one seen in the live preview. Fix: pre-bake the filter into real pixels
+   using the browser's own (filter-correct) Canvas2D API, then strip the CSS filter from the
+   clone so html2canvas has nothing left to mis-render. Mirrors the coverCropImages() pattern
+   already used above for the object-fit workaround. */
+async function bakeFilteredAssets(root) {
+  const targets = Array.prototype.slice.call(root.querySelectorAll('.card-logo, .cb-sig-img'));
+  await Promise.all(targets.map(el => new Promise(resolve => {
+    let filterVal;
+    try { filterVal = getComputedStyle(el).filter; } catch (e) { filterVal = 'none'; }
+    if (!filterVal || filterVal === 'none') { resolve(); return; }
+    const isImg = el.tagName.toLowerCase() === 'img';
+    const rect = el.getBoundingClientRect();
+    const boxW = rect.width || (isImg && el.naturalWidth) || 130;
+    const boxH = rect.height || (isImg && el.naturalHeight) || 46;
+    const srcURL = isImg ? el.getAttribute('src') : svgURI(el.outerHTML);
+    const loader = new Image();
+    loader.onload = () => {
+      try {
+        const scale = 3;
+        const cw = Math.max(1, Math.round(boxW * scale)), ch = Math.max(1, Math.round(boxH * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = cw; canvas.height = ch;
+        const ctx = canvas.getContext('2d');
+        ctx.filter = filterVal;
+        const iw = loader.naturalWidth || boxW, ih = loader.naturalHeight || boxH;
+        const boxRatio = cw / ch, imgRatio = iw / ih;
+        let dw, dh, dx, dy;
+        if (imgRatio > boxRatio) { dw = cw; dh = cw / imgRatio; dx = 0; dy = (ch - dh) / 2; }
+        else { dh = ch; dw = ch * imgRatio; dy = 0; dx = (cw - dw) / 2; }
+        ctx.drawImage(loader, dx, dy, dw, dh);
+        const dataURL = canvas.toDataURL('image/png');
+        if (isImg) {
+          el.src = dataURL;
+          el.style.filter = 'none';
+        } else {
+          const img = document.createElement('img');
+          img.className = el.className;
+          img.alt = 'AIS Windows';
+          img.style.filter = 'none';
+          img.src = dataURL;
+          el.parentNode.replaceChild(img, el);
+        }
+      } catch (e) { /* best effort - leave the original asset on failure */ }
+      resolve();
+    };
+    loader.onerror = () => resolve();
+    loader.src = srcURL;
+  })));
+}
+
 /* Build an off-screen, export-ready clone of the current card */
 async function buildClone() {
   const card = document.getElementById('greetingCard');
@@ -1107,7 +1497,7 @@ async function buildClone() {
   }
   wrap.appendChild(clone);
   document.body.appendChild(wrap);
-  await coverCropImages(clone);
+  await Promise.all([coverCropImages(clone), bakeFilteredAssets(clone)]);
   await new Promise(r => setTimeout(r, 500));
   return { wrap: wrap, clone: clone, W: W, H: H };
 }
@@ -1128,6 +1518,7 @@ const Exporter = {
 
   async pdf() {
     if (!State.ready) { toast('Generate a card first.', 'error'); return; }
+    if (!validateForm()) { toast('Please enter the recipient\u2019s name before exporting.', 'error'); return; }
     showLoader('Building PDF\u2026');
     try {
       const canvas = await this._renderCanvas();
@@ -1135,6 +1526,7 @@ const Exporter = {
       const pdf = new jsPDF({ orientation: 'portrait', unit: 'pt', format: [360, 504] });
       pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, 360, 504);
       pdf.save(getFilename('pdf'));
+      persistPartner(); logGreetingHistory();
       toast('PDF downloaded.', 'success');
     } catch (e) { console.error(e); toast('PDF export failed. Please retry once images load.', 'error'); }
     finally { hideLoader(); }
@@ -1142,6 +1534,7 @@ const Exporter = {
 
   async image() {
     if (!State.ready) { toast('Generate a card first.', 'error'); return; }
+    if (!validateForm()) { toast('Please enter the recipient\u2019s name before exporting.', 'error'); return; }
     showLoader('Rendering image\u2026');
     try {
       const canvas = await this._renderCanvas();
@@ -1149,6 +1542,7 @@ const Exporter = {
       a.href = canvas.toDataURL('image/png');
       a.download = getFilename('png');
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      persistPartner(); logGreetingHistory();
       toast('Image downloaded (' + canvas.width + '\xd7' + canvas.height + 'px).', 'success');
     } catch (e) { console.error(e); toast('Image export failed. Please retry once images load.', 'error'); }
     finally { hideLoader(); }
@@ -1156,6 +1550,7 @@ const Exporter = {
 
   async copy() {
     if (!State.ready) { toast('Generate a card first.', 'error'); return; }
+    if (!validateForm()) { toast('Please enter the recipient\u2019s name before exporting.', 'error'); return; }
     if (!navigator.clipboard || typeof ClipboardItem === 'undefined') {
       toast('Clipboard not available here - use Save PNG instead.', 'error'); return;
     }
@@ -1165,6 +1560,7 @@ const Exporter = {
       const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
       if (!blob) throw new Error('toBlob failed');
       await navigator.clipboard.write([ new ClipboardItem({ 'image/png': blob }) ]);
+      persistPartner(); logGreetingHistory();
       toast('Image copied - paste into WhatsApp, email, etc.', 'success');
     } catch (e) { console.error(e); toast('Copy failed - use Save PNG instead.', 'error'); }
     finally { hideLoader(); }
@@ -1172,6 +1568,7 @@ const Exporter = {
 
   async share() {
     if (!State.ready) { toast('Generate a card first.', 'error'); return; }
+    if (!validateForm()) { toast('Please enter the recipient\u2019s name before exporting.', 'error'); return; }
     showLoader('Preparing to share\u2026');
     let file;
     try {
@@ -1184,6 +1581,7 @@ const Exporter = {
     try {
       if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
         await navigator.share({ files: [file], title: 'AIS Windows Greeting', text: 'A greeting from AIS Windows.' });
+        persistPartner(); logGreetingHistory();
         return;
       }
     } catch (e) {
@@ -1196,6 +1594,7 @@ const Exporter = {
       a.href = url; a.download = file.name;
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 4000);
+      persistPartner(); logGreetingHistory();
       toast('Direct share not supported here - image downloaded instead.', 'info');
     } catch (e2) { console.error(e2); toast('Share is unavailable on this device.', 'error'); }
   }
@@ -1207,6 +1606,58 @@ document.addEventListener('DOMContentLoaded', async () => {
   bindAssetUploads();
   UI.init();
 });
+
+/* PWA - service worker registration + minimal, unobtrusive install control.
+   None of this touches localStorage, greeting generation, or the export
+   pipeline; it only adds installability on top of the existing app. */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('service-worker.js').catch(err => console.warn('Service worker registration failed:', err));
+  });
+}
+
+(function initInstallUI() {
+  const btn = document.getElementById('btnInstallApp');
+  const hint = document.getElementById('installHint');
+  let deferredPrompt = null;
+
+  function isStandalone() {
+    return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  }
+
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (!isStandalone() && btn) btn.style.display = 'inline-flex';
+  });
+
+  if (btn) {
+    btn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      btn.disabled = true;
+      deferredPrompt.prompt();
+      try { await deferredPrompt.userChoice; } catch (e) {}
+      deferredPrompt = null;
+      btn.style.display = 'none';
+      btn.disabled = false;
+    });
+  }
+
+  window.addEventListener('appinstalled', () => {
+    if (btn) btn.style.display = 'none';
+    if (hint) hint.style.display = 'none';
+    deferredPrompt = null;
+  });
+
+  // iOS Safari has no beforeinstallprompt event - explain the manual step instead of showing a dead button.
+  const ua = navigator.userAgent || '';
+  const isIOS = /iphone|ipad|ipod/i.test(ua) && !window.MSStream;
+  const isSafari = /^((?!chrome|android|crios|fxios).)*safari/i.test(ua);
+  if (isIOS && isSafari && !isStandalone() && hint) {
+    hint.textContent = 'To install: tap Share, then "Add to Home Screen".';
+    hint.style.display = 'block';
+  }
+})();
 </script>
 </body>
 </html>

@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "AIS Windows Partner Greeting",
+  "short_name": "Partner Greeting",
+  "description": "Create premium, personalised greetings for AIS Windows channel partners, dealers and showrooms - export as PNG or PDF, copy to clipboard, or share directly.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#1a1a2e",
+  "background_color": "#07070f",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
